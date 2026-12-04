@@ -1,3 +1,9 @@
+import { loadLocalEnv } from "./env";
+loadLocalEnv();
+
+import { loadLocalEnv } from "./env";
+loadLocalEnv();
+
 import type { ScenarioId } from "../lib/types";
 import { replayScenarioInStore } from "../server/store/repository";
 
@@ -9,9 +15,7 @@ async function main() {
     process.exit(1);
   }
   const { bundle, health } = await replayScenarioInStore(arg as ScenarioId | "reset");
-  console.log(
-    `Replay [${bundle.systemState.activeScenario}] complete (backend=${health.backendMode}).`,
-  );
+  console.log(`Replay [${bundle.systemState.activeScenario}] complete (backend=${health.backendMode}).`);
   for (const row of bundle.queue) {
     console.log(
       `  #${row.rank ?? "-"} ${row.dmaId} | ${row.patternLabel} | conf=${row.confidence} | review=${row.reviewRequired} | feed=${row.feedStatus}`,

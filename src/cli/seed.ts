@@ -1,3 +1,6 @@
+import { loadLocalEnv } from "./env";
+loadLocalEnv();
+
 import { readDataPackFile } from "../server/ingest/csv";
 import { parseDmaMetricsCsv } from "../server/ingest/loader";
 import { applyScenarioToBundle, runHoldoutSelfTest } from "../server/replay/scenarios";
@@ -9,7 +12,7 @@ async function main() {
 
   const res = await replayScenarioInStore("base");
   console.log(
-    `Seeded baseline: ${res.bundle.dmas.length} DMAs, ${res.bundle.metrics.length} metric rows (${res.bundle.metrics.filter((m) => m.generated).length} generated=true), ${res.bundle.ingestRejects.length} quarantined rejects.`,
+    `Seeded baseline (${res.health.backendMode}): ${res.bundle.dmas.length} DMAs, ${res.bundle.metrics.length} metric rows (${res.bundle.metrics.filter((m) => m.generated).length} generated=true), ${res.bundle.ingestRejects.length} quarantined rejects.`,
   );
 
   const holdout = runHoldoutSelfTest();

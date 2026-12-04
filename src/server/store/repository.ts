@@ -278,6 +278,12 @@ async function seedPostgresBundle(bundle: PlatformBundle): Promise<void> {
   });
 }
 
+function assertSbOk(res: { error: { message: string } | null }, context: string): void {
+  if (res.error) {
+    throw new Error(`Supabase REST error [${context}]: ${res.error.message}`);
+  }
+}
+
 async function seedSupabaseRestBundle(bundle: PlatformBundle): Promise<void> {
   const sb = createAdminSupabaseClient();
   if (!sb) return;
@@ -318,66 +324,81 @@ async function seedSupabaseRestBundle(bundle: PlatformBundle): Promise<void> {
                     : tbl === "cases"
                       ? "case_id"
                       : "id";
-    await sb.from(tbl).delete().not(pk, "is", null);
+    assertSbOk(await sb.from(tbl).delete().not(pk, "is", null), `delete ${tbl}`);
   }
 
-  await sb.from("dma_master").insert(
-    bundle.dmas.map((d) => ({
-      dma_id: d.dmaId,
-      name: d.name,
-      zone_code: d.zoneCode,
-      centroid_lat: d.centroidLat,
-      centroid_lon: d.centroidLon,
-      population_est: d.populationEst,
-      pipe_km_est: d.pipeKmEst,
-      parent_dma_id: d.parentDmaId,
-    })),
+  assertSbOk(
+    await sb.from("dma_master").insert(
+      bundle.dmas.map((d) => ({
+        dma_id: d.dmaId,
+        name: d.name,
+        zone_code: d.zoneCode,
+        centroid_lat: d.centroidLat,
+        centroid_lon: d.centroidLon,
+        population_est: d.populationEst,
+        pipe_km_est: d.pipeKmEst,
+        parent_dma_id: d.parentDmaId,
+      })),
+    ),
+    "insert dma_master",
   );
-  await sb.from("crews").insert(
-    bundle.crews.map((c) => ({
-      crew_id: c.crewId,
-      crew_name: c.crewName,
-      crew_type: c.crewType,
-      assignee_role: c.assigneeRole,
-      shift: c.shift,
-      shift_start: c.shiftStart,
-      shift_end: c.shiftEnd,
-      status: c.status,
-      base_zone_code: c.baseZoneCode,
-      max_jobs_per_shift: c.maxJobsPerShift,
-    })),
+  assertSbOk(
+    await sb.from("crews").insert(
+      bundle.crews.map((c) => ({
+        crew_id: c.crewId,
+        crew_name: c.crewName,
+        crew_type: c.crewType,
+        assignee_role: c.assigneeRole,
+        shift: c.shift,
+        shift_start: c.shiftStart,
+        shift_end: c.shiftEnd,
+        status: c.status,
+        base_zone_code: c.baseZoneCode,
+        max_jobs_per_shift: c.maxJobsPerShift,
+      })),
+    ),
+    "insert crews",
   );
-  await sb.from("critical_sites").insert(
-    bundle.criticalSites.map((s) => ({
-      site_id: s.siteId,
-      name: s.name,
-      site_type: s.siteType,
-      dma_id: s.dmaId,
-      lat: s.lat,
-      lon: s.lon,
-    })),
+  assertSbOk(
+    await sb.from("critical_sites").insert(
+      bundle.criticalSites.map((s) => ({
+        site_id: s.siteId,
+        name: s.name,
+        site_type: s.siteType,
+        dma_id: s.dmaId,
+        lat: s.lat,
+        lon: s.lon,
+      })),
+    ),
+    "insert critical_sites",
   );
-  await sb.from("landmark_gazetteer").insert(
-    bundle.landmarks.map((l) => ({
-      landmark_id: l.landmarkId,
-      landmark: l.landmark,
-      aliases: l.aliases,
-      dma_id: l.dmaId,
-      lat: l.lat,
-      lon: l.lon,
-    })),
+  assertSbOk(
+    await sb.from("landmark_gazetteer").insert(
+      bundle.landmarks.map((l) => ({
+        landmark_id: l.landmarkId,
+        landmark: l.landmark,
+        aliases: l.aliases,
+        dma_id: l.dmaId,
+        lat: l.lat,
+        lon: l.lon,
+      })),
+    ),
+    "insert landmark_gazetteer",
   );
-  await sb.from("pressure_events").insert(
-    bundle.pressureEvents.map((p) => ({
-      event_id: p.eventId,
-      dma_id: p.dmaId,
-      ts_start: p.tsStart,
-      ts_end: p.tsEnd,
-      severity: p.severity,
-      pressure_kpa: p.pressureKpa,
-      sensor_id: p.sensorId,
-      feed_status: p.feedStatus,
-    })),
+  assertSbOk(
+    await sb.from("pressure_events").insert(
+      bundle.pressureEvents.map((p) => ({
+        event_id: p.eventId,
+        dma_id: p.dmaId,
+        ts_start: p.tsStart,
+        ts_end: p.tsEnd,
+        severity: p.severity,
+        pressure_kpa: p.pressureKpa,
+        sensor_id: p.sensorId,
+        feed_status: p.feedStatus,
+      })),
+    ),
+    "insert pressure_events",
   );
 
   // Batch dma_metrics in chunks of 200
@@ -395,152 +416,453 @@ async function seedSupabaseRestBundle(bundle: PlatformBundle): Promise<void> {
       generated: m.generated,
       ground_truth_tag: m.groundTruthTag,
     }));
-    await sb.from("dma_metrics").insert(chunk);
+    assertSbOk(await sb.from("dma_metrics").insert(chunk), "insert dma_metrics");
   }
 
   if (bundle.overlays.length > 0) {
-    await sb.from("feed_overlays").insert(
-      bundle.overlays.map((o) => ({
-        dma_id: o.dmaId,
-        sensor_id: o.sensorId,
-        feed_status: o.feedStatus,
-        last_live_at: o.lastLiveAt,
-        applied_ts: o.appliedTs,
-        data_quality_flags: o.dataQualityFlags,
-      })),
+    assertSbOk(
+      await sb.from("feed_overlays").insert(
+        bundle.overlays.map((o) => ({
+          dma_id: o.dmaId,
+          sensor_id: o.sensorId,
+          feed_status: o.feedStatus,
+          last_live_at: o.lastLiveAt,
+          applied_ts: o.appliedTs,
+          data_quality_flags: o.dataQualityFlags,
+        })),
+      ),
+      "insert feed_overlays",
     );
   }
-  await sb.from("citizen_reports").insert(
-    bundle.reports.map((r) => ({
-      report_id: r.reportId,
-      ts: r.ts,
-      channel: r.channel,
-      text: r.text,
-      language_label: r.languageLabel,
-      language_detected: r.languageDetected,
-      landmark: r.landmark,
-      dma_id_hint: r.dmaIdHint,
-      dma_resolved: r.dmaResolved,
-      resolve_method: r.resolveMethod,
-      lat: r.lat,
-      lon: r.lon,
-      duplicate_of: r.duplicateOf,
-      is_duplicate: r.isDuplicate,
-      dup_group: r.dupGroup,
-      ambiguous_intent: r.ambiguousIntent,
-      source: r.source,
-    })),
+  assertSbOk(
+    await sb.from("citizen_reports").insert(
+      bundle.reports.map((r) => ({
+        report_id: r.reportId,
+        ts: r.ts,
+        channel: r.channel,
+        text: r.text,
+        language_label: r.languageLabel,
+        language_detected: r.languageDetected,
+        landmark: r.landmark,
+        dma_id_hint: r.dmaIdHint,
+        dma_resolved: r.dmaResolved,
+        resolve_method: r.resolveMethod,
+        lat: r.lat,
+        lon: r.lon,
+        duplicate_of: r.duplicateOf,
+        is_duplicate: r.isDuplicate,
+        dup_group: r.dupGroup,
+        ambiguous_intent: r.ambiguousIntent,
+        source: r.source,
+      })),
+    ),
+    "insert citizen_reports",
   );
-  await sb.from("work_orders").insert(
-    bundle.workOrders.map((w) => ({
-      wo_id: w.woId,
-      dma_id: w.dmaId,
-      opened_at: w.openedAt,
-      type: w.type,
-      status: w.status,
-      priority_hint: w.priorityHint,
-      sla_hours_remaining: w.slaHoursRemaining,
-      assignee_role: w.assigneeRole,
-      closed_at: w.closedAt,
-      resolution_code: w.resolutionCode,
-      notes: w.notes,
-    })),
+  assertSbOk(
+    await sb.from("work_orders").insert(
+      bundle.workOrders.map((w) => ({
+        wo_id: w.woId,
+        dma_id: w.dmaId,
+        opened_at: w.openedAt,
+        type: w.type,
+        status: w.status,
+        priority_hint: w.priorityHint,
+        sla_hours_remaining: w.slaHoursRemaining,
+        assignee_role: w.assigneeRole,
+        closed_at: w.closedAt,
+        resolution_code: w.resolutionCode,
+        notes: w.notes,
+      })),
+    ),
+    "insert work_orders",
   );
-  await sb.from("cases").insert(
-    bundle.cases.map((c) => ({
-      case_id: c.caseId,
-      dma_id: c.dmaId,
-      wo_id: c.woId,
-      title: c.title,
-      status: c.status,
-      owner: c.owner,
-      owner_role: c.ownerRole,
-      confidence: c.confidence,
-      review_required: c.reviewRequired,
-      pattern_tags: c.patternTags,
-      rank_at_create: c.rankAtCreate,
-      next_step: c.nextStep,
-      resolution_code: c.resolutionCode,
-      notes: c.notes,
-      created_at: c.createdAt,
-      updated_at: c.updatedAt,
-      closed_at: c.closedAt,
-    })),
+  assertSbOk(
+    await sb.from("cases").insert(
+      bundle.cases.map((c) => ({
+        case_id: c.caseId,
+        dma_id: c.dmaId,
+        wo_id: c.woId,
+        title: c.title,
+        status: c.status,
+        owner: c.owner,
+        owner_role: c.ownerRole,
+        confidence: c.confidence,
+        review_required: c.reviewRequired,
+        pattern_tags: c.patternTags,
+        rank_at_create: c.rankAtCreate,
+        next_step: c.nextStep,
+        resolution_code: c.resolutionCode,
+        notes: c.notes,
+        created_at: c.createdAt,
+        updated_at: c.updatedAt,
+        closed_at: c.closedAt,
+      })),
+    ),
+    "insert cases",
   );
-  await sb.from("case_audit").insert(
-    bundle.caseAudit.map((a) => ({
-      case_id: a.caseId,
-      ts: a.ts,
-      actor: a.actor,
-      actor_role: a.actorRole,
-      action: a.action,
-      notes: a.notes,
-      payload: a.payload,
-    })),
+  assertSbOk(
+    await sb.from("case_audit").insert(
+      bundle.caseAudit.map((a) => ({
+        case_id: a.caseId,
+        ts: a.ts,
+        actor: a.actor,
+        actor_role: a.actorRole,
+        action: a.action,
+        notes: a.notes,
+        payload: a.payload,
+      })),
+    ),
+    "insert case_audit",
   );
-  await sb.from("queue_snapshot").insert(
-    bundle.queue.map((q) => ({
-      dma_id: q.dmaId,
-      dma_name: q.dmaName,
-      rank: q.rank,
-      score: q.score,
-      patterns: q.patterns,
-      pattern_label: q.patternLabel,
-      evidence: q.evidence,
-      factors: q.factors,
-      role_contributions: q.roleContributions,
-      crew_summary: q.crewSummary,
-      dispatchable_tonight: q.dispatchableTonight,
-      confidence: q.confidence,
-      confidence_tier: q.confidenceTier,
-      review_required: q.reviewRequired,
-      feed_status: q.feedStatus,
-      frozen_at: q.frozenAt,
-      role_gap: q.roleGap,
-      next_step: q.nextStep,
-      caveat: q.caveat,
-      policy_version: q.policyVersion,
-      fallback_mode: q.fallbackMode,
-      updated_at: q.updatedAt,
-    })),
+  assertSbOk(
+    await sb.from("queue_snapshot").insert(
+      bundle.queue.map((q) => ({
+        dma_id: q.dmaId,
+        dma_name: q.dmaName,
+        rank: q.rank,
+        score: q.score,
+        patterns: q.patterns,
+        pattern_label: q.patternLabel,
+        evidence: q.evidence,
+        factors: q.factors,
+        role_contributions: q.roleContributions,
+        crew_summary: q.crewSummary,
+        dispatchable_tonight: q.dispatchableTonight,
+        confidence: q.confidence,
+        confidence_tier: q.confidenceTier,
+        review_required: q.reviewRequired,
+        feed_status: q.feedStatus,
+        frozen_at: q.frozenAt,
+        role_gap: q.roleGap,
+        next_step: q.nextStep,
+        caveat: q.caveat,
+        policy_version: q.policyVersion,
+        fallback_mode: q.fallbackMode,
+        updated_at: q.updatedAt,
+      })),
+    ),
+    "insert queue_snapshot",
   );
   if (bundle.ingestRejects.length > 0) {
-    await sb.from("ingest_rejects").insert(
-      bundle.ingestRejects.map((r) => ({
-        ts: r.ts,
-        file: r.file,
-        row_index: r.rowIndex,
-        reason: r.reason,
-        field: r.field,
-        raw: r.raw,
-      })),
+    assertSbOk(
+      await sb.from("ingest_rejects").insert(
+        bundle.ingestRejects.map((r) => ({
+          ts: r.ts,
+          file: r.file,
+          row_index: r.rowIndex,
+          reason: r.reason,
+          field: r.field,
+          raw: r.raw,
+        })),
+      ),
+      "insert ingest_rejects",
     );
   }
   if (bundle.fusionLog.length > 0) {
-    await sb.from("fusion_log").insert(
-      bundle.fusionLog.map((f) => ({
-        ts: f.ts,
-        dma_id: f.dmaId,
-        situation: f.situation,
-        decision: f.decision,
-        confidence: f.confidence,
-        review_required: f.reviewRequired,
-        feed_status: f.feedStatus,
-        role_gap: f.roleGap,
-        emitted_badges: f.emittedBadges,
-        role_trace: f.roleTrace,
-      })),
+    assertSbOk(
+      await sb.from("fusion_log").insert(
+        bundle.fusionLog.map((f) => ({
+          ts: f.ts,
+          dma_id: f.dmaId,
+          situation: f.situation,
+          decision: f.decision,
+          confidence: f.confidence,
+          review_required: f.reviewRequired,
+          feed_status: f.feedStatus,
+          role_gap: f.roleGap,
+          emitted_badges: f.emittedBadges,
+          role_trace: f.roleTrace,
+        })),
+      ),
+      "insert fusion_log",
     );
   }
-  await sb.from("system_state").upsert({
-    key: "singleton",
-    active_scenario: bundle.systemState.activeScenario,
-    global_ingest_status: bundle.systemState.globalIngestStatus,
-    model_disabled: bundle.systemState.modelDisabled,
-    simulate_db_outage: bundle.systemState.simulateDbOutage,
-    last_replay_at: bundle.systemState.lastReplayAt,
-    policy_version: bundle.systemState.policyVersion,
+  assertSbOk(
+    await sb.from("system_state").upsert({
+      key: "singleton",
+      active_scenario: bundle.systemState.activeScenario,
+      global_ingest_status: bundle.systemState.globalIngestStatus,
+      model_disabled: bundle.systemState.modelDisabled,
+      simulate_db_outage: bundle.systemState.simulateDbOutage,
+      last_replay_at: bundle.systemState.lastReplayAt,
+      policy_version: bundle.systemState.policyVersion,
+    }),
+    "upsert system_state",
+  );
+}
+
+async function readSupabaseRestBundle(): Promise<PlatformBundle | null> {
+  const sb = createAdminSupabaseClient();
+  if (!sb) return null;
+
+  const dmaRes = await sb.from("dma_master").select("*");
+  assertSbOk(dmaRes, "select dma_master");
+  const dmasRows = dmaRes.data ?? [];
+  if (dmasRows.length === 0) {
+    const initial = buildBaselineBundle();
+    await seedSupabaseRestBundle(initial);
+    return initial;
+  }
+
+  const [
+    crewsRes,
+    sitesRes,
+    lmRes,
+    peRes,
+    metricsRes,
+    overlaysRes,
+    reportsRes,
+    woRes,
+    casesRes,
+    auditRes,
+    queueRes,
+    rejectsRes,
+    fusionRes,
+    stateRes,
+  ] = await Promise.all([
+    sb.from("crews").select("*"),
+    sb.from("critical_sites").select("*"),
+    sb.from("landmark_gazetteer").select("*"),
+    sb.from("pressure_events").select("*"),
+    sb.from("dma_metrics").select("*").order("ts", { ascending: true }).range(0, 1999),
+    sb.from("feed_overlays").select("*"),
+    sb.from("citizen_reports").select("*").order("ts", { ascending: true }),
+    sb.from("work_orders").select("*"),
+    sb.from("cases").select("*"),
+    sb.from("case_audit").select("*").order("ts", { ascending: false }),
+    sb.from("queue_snapshot").select("*"),
+    sb.from("ingest_rejects").select("*").order("row_index", { ascending: true }),
+    sb.from("fusion_log").select("*").order("ts", { ascending: false }),
+    sb.from("system_state").select("*").eq("key", "singleton").maybeSingle(),
+  ]);
+
+  assertSbOk(crewsRes, "select crews");
+  assertSbOk(sitesRes, "select critical_sites");
+  assertSbOk(lmRes, "select landmark_gazetteer");
+  assertSbOk(peRes, "select pressure_events");
+  assertSbOk(metricsRes, "select dma_metrics");
+  assertSbOk(overlaysRes, "select feed_overlays");
+  assertSbOk(reportsRes, "select citizen_reports");
+  assertSbOk(woRes, "select work_orders");
+  assertSbOk(casesRes, "select cases");
+  assertSbOk(auditRes, "select case_audit");
+  assertSbOk(queueRes, "select queue_snapshot");
+  assertSbOk(rejectsRes, "select ingest_rejects");
+  assertSbOk(fusionRes, "select fusion_log");
+  assertSbOk(stateRes, "select system_state");
+
+  type AnyRow = Record<string, unknown>;
+  const sortedQueue = [...((queueRes.data ?? []) as AnyRow[])].sort((a, b) => {
+    const ar = (a.rank as number | null) ?? null;
+    const br = (b.rank as number | null) ?? null;
+    if (ar !== null && br !== null) return ar - br;
+    if (ar !== null) return -1;
+    if (br !== null) return 1;
+    return Number(b.score) - Number(a.score);
   });
+
+  const sys = stateRes.data as AnyRow | null;
+
+  return {
+    dmas: (dmasRows as AnyRow[]).map((d) => ({
+      dmaId: String(d.dma_id),
+      name: String(d.name),
+      zoneCode: String(d.zone_code),
+      centroidLat: Number(d.centroid_lat),
+      centroidLon: Number(d.centroid_lon),
+      populationEst: Number(d.population_est),
+      pipeKmEst: Number(d.pipe_km_est),
+      parentDmaId: (d.parent_dma_id as string | null) ?? null,
+    })),
+    crews: ((crewsRes.data ?? []) as AnyRow[]).map((c) => ({
+      crewId: String(c.crew_id),
+      crewName: String(c.crew_name),
+      crewType: c.crew_type as PlatformBundle["crews"][number]["crewType"],
+      assigneeRole: (c.assignee_role as string | null) ?? null,
+      shift: c.shift as "day" | "night",
+      shiftStart: String(c.shift_start),
+      shiftEnd: String(c.shift_end),
+      status: c.status as "available" | "busy" | "off_shift",
+      baseZoneCode: (c.base_zone_code as string | null) ?? null,
+      maxJobsPerShift: Number(c.max_jobs_per_shift),
+    })),
+    criticalSites: ((sitesRes.data ?? []) as AnyRow[]).map((s) => ({
+      siteId: String(s.site_id),
+      name: String(s.name),
+      siteType: s.site_type as PlatformBundle["criticalSites"][number]["siteType"],
+      dmaId: String(s.dma_id),
+      lat: Number(s.lat),
+      lon: Number(s.lon),
+    })),
+    landmarks: ((lmRes.data ?? []) as AnyRow[]).map((l) => ({
+      landmarkId: String(l.landmark_id),
+      landmark: String(l.landmark),
+      aliases: (l.aliases as string[]) ?? [],
+      dmaId: String(l.dma_id),
+      lat: Number(l.lat),
+      lon: Number(l.lon),
+    })),
+    pressureEvents: ((peRes.data ?? []) as AnyRow[]).map((p) => ({
+      eventId: String(p.event_id),
+      dmaId: String(p.dma_id),
+      tsStart: String(p.ts_start),
+      tsEnd: (p.ts_end as string | null) ?? null,
+      severity: p.severity as "low" | "medium" | "high",
+      pressureKpa: Number(p.pressure_kpa),
+      sensorId: String(p.sensor_id),
+      feedStatus: p.feed_status as "live" | "stale" | "offline",
+    })),
+    metrics: ((metricsRes.data ?? []) as AnyRow[]).map((m) => ({
+      id: Number(m.id),
+      dmaId: String(m.dma_id),
+      ts: String(m.ts),
+      obsTs: String(m.obs_ts),
+      appliedTs: String(m.applied_ts),
+      meteredConsumptionKl: Number(m.metered_consumption_kl),
+      nightFlowKlH: Number(m.night_flow_kl_h),
+      inflowKl: m.inflow_kl === null ? null : Number(m.inflow_kl),
+      dataQualityFlags:
+        (m.data_quality_flags as PlatformBundle["metrics"][number]["dataQualityFlags"]) ?? ["ok"],
+      source: m.source as PlatformBundle["metrics"][number]["source"],
+      generated: Boolean(m.generated),
+      groundTruthTag: (m.ground_truth_tag as string | null) ?? null,
+    })),
+    overlays: ((overlaysRes.data ?? []) as AnyRow[]).map((o) => ({
+      dmaId: String(o.dma_id),
+      sensorId: String(o.sensor_id),
+      feedStatus: o.feed_status as "live" | "stale" | "offline",
+      lastLiveAt: String(o.last_live_at),
+      appliedTs: String(o.applied_ts),
+      dataQualityFlags:
+        (o.data_quality_flags as PlatformBundle["overlays"][number]["dataQualityFlags"]) ?? ["ok"],
+    })),
+    reports: ((reportsRes.data ?? []) as AnyRow[]).map((r) => ({
+      reportId: String(r.report_id),
+      ts: String(r.ts),
+      channel: r.channel as PlatformBundle["reports"][number]["channel"],
+      text: String(r.text),
+      languageLabel: r.language_label as "bn" | "en" | "mixed",
+      languageDetected: r.language_detected as "bn" | "en" | "banglish" | "mixed",
+      landmark: (r.landmark as string | null) ?? null,
+      dmaIdHint: (r.dma_id_hint as string | null) ?? null,
+      dmaResolved: (r.dma_resolved as string | null) ?? null,
+      resolveMethod: r.resolve_method as PlatformBundle["reports"][number]["resolveMethod"],
+      lat: r.lat === null ? null : Number(r.lat),
+      lon: r.lon === null ? null : Number(r.lon),
+      duplicateOf: (r.duplicate_of as string | null) ?? null,
+      isDuplicate: Boolean(r.is_duplicate),
+      dupGroup: String(r.dup_group),
+      ambiguousIntent: Boolean(r.ambiguous_intent),
+      source: r.source as "baseline" | "scenario",
+    })),
+    workOrders: ((woRes.data ?? []) as AnyRow[]).map((w) => ({
+      woId: String(w.wo_id),
+      dmaId: String(w.dma_id),
+      openedAt: String(w.opened_at),
+      type: w.type as PlatformBundle["workOrders"][number]["type"],
+      status: w.status as PlatformBundle["workOrders"][number]["status"],
+      priorityHint: w.priority_hint as "low" | "medium" | "high",
+      slaHoursRemaining: Number(w.sla_hours_remaining),
+      assigneeRole: (w.assignee_role as string | null) ?? null,
+      closedAt: (w.closed_at as string | null) ?? null,
+      resolutionCode: (w.resolution_code as string | null) ?? null,
+      notes: (w.notes as string | null) ?? null,
+    })),
+    cases: ((casesRes.data ?? []) as AnyRow[]).map((c) => ({
+      caseId: String(c.case_id),
+      dmaId: String(c.dma_id),
+      woId: (c.wo_id as string | null) ?? null,
+      title: String(c.title),
+      status: c.status as CaseStatus,
+      owner: (c.owner as string | null) ?? null,
+      ownerRole: (c.owner_role as string | null) ?? null,
+      confidence: Number(c.confidence),
+      reviewRequired: Boolean(c.review_required),
+      patternTags: (c.pattern_tags as PlatformBundle["cases"][number]["patternTags"]) ?? [],
+      rankAtCreate: c.rank_at_create === null ? null : Number(c.rank_at_create),
+      nextStep: String(c.next_step),
+      resolutionCode: (c.resolution_code as string | null) ?? null,
+      notes: (c.notes as string | null) ?? null,
+      createdAt: String(c.created_at),
+      updatedAt: String(c.updated_at),
+      closedAt: (c.closed_at as string | null) ?? null,
+    })),
+    caseAudit: ((auditRes.data ?? []) as AnyRow[]).map((a) => ({
+      id: Number(a.id),
+      caseId: String(a.case_id),
+      ts: String(a.ts),
+      actor: String(a.actor),
+      actorRole: a.actor_role as OperatorRole,
+      action: String(a.action),
+      notes: (a.notes as string | null) ?? null,
+      payload: (a.payload as Record<string, unknown>) ?? {},
+    })),
+    queue: sortedQueue.map((q) => ({
+      dmaId: String(q.dma_id),
+      dmaName: String(q.dma_name),
+      rank: q.rank === null ? null : Number(q.rank),
+      score: Number(q.score),
+      patterns: (q.patterns as PlatformBundle["queue"][number]["patterns"]) ?? [],
+      patternLabel: String(q.pattern_label),
+      evidence: (q.evidence as string[]) ?? [],
+      factors: q.factors as unknown as PlatformBundle["queue"][number]["factors"],
+      roleContributions:
+        q.role_contributions as unknown as PlatformBundle["queue"][number]["roleContributions"],
+      crewSummary: String(q.crew_summary),
+      dispatchableTonight: Boolean(q.dispatchable_tonight),
+      confidence: Number(q.confidence),
+      confidenceTier: q.confidence_tier as PlatformBundle["queue"][number]["confidenceTier"],
+      reviewRequired: Boolean(q.review_required),
+      feedStatus: q.feed_status as PlatformBundle["queue"][number]["feedStatus"],
+      frozenAt: (q.frozen_at as string | null) ?? null,
+      roleGap: (q.role_gap as string | null) ?? null,
+      nextStep: String(q.next_step),
+      caveat: (q.caveat as string | null) ?? null,
+      policyVersion: String(q.policy_version),
+      fallbackMode: Boolean(q.fallback_mode),
+      updatedAt: String(q.updated_at),
+    })),
+    ingestRejects: ((rejectsRes.data ?? []) as AnyRow[]).map((r) => ({
+      id: Number(r.id),
+      ts: String(r.ts),
+      file: String(r.file),
+      rowIndex: Number(r.row_index),
+      reason: String(r.reason),
+      field: String(r.field),
+      raw: (r.raw as Record<string, unknown>) ?? {},
+    })),
+    fusionLog: ((fusionRes.data ?? []) as AnyRow[]).map((f) => ({
+      id: Number(f.id),
+      ts: String(f.ts),
+      dmaId: String(f.dma_id),
+      situation: String(f.situation),
+      decision: String(f.decision),
+      confidence: Number(f.confidence),
+      reviewRequired: Boolean(f.review_required),
+      feedStatus: f.feed_status as PlatformBundle["fusionLog"][number]["feedStatus"],
+      roleGap: (f.role_gap as string | null) ?? null,
+      emittedBadges: (f.emitted_badges as string[]) ?? [],
+      roleTrace: (f.role_trace as Record<string, unknown>) ?? {},
+    })),
+    systemState: sys
+      ? {
+          activeScenario: sys.active_scenario as ScenarioId,
+          globalIngestStatus: sys.global_ingest_status as "ok" | "degraded" | "down",
+          modelDisabled: Boolean(sys.model_disabled),
+          simulateDbOutage: Boolean(sys.simulate_db_outage),
+          lastReplayAt: (sys.last_replay_at as string | null) ?? null,
+          policyVersion: String(sys.policy_version),
+        }
+      : {
+          activeScenario: "base",
+          globalIngestStatus: "ok",
+          modelDisabled: false,
+          simulateDbOutage: false,
+          lastReplayAt: null,
+          policyVersion: "v1.0.0",
+        },
+    boundaries: getBoundaries(),
+  };
 }
 
 async function readPostgresBundle(): Promise<PlatformBundle | null> {
@@ -752,7 +1074,18 @@ export async function getPlatformSnapshot(): Promise<{
     try {
       const pgBundle = await readPostgresBundle();
       if (pgBundle) {
+        globalStore.__jalguardMemoryBundle = pgBundle;
         return { bundle: pgBundle, health };
+      }
+    } catch {
+      // Fall through cleanly to degraded memory snapshot
+    }
+  } else if (health.backendMode === "supabase-rest") {
+    try {
+      const sbBundle = await readSupabaseRestBundle();
+      if (sbBundle) {
+        globalStore.__jalguardMemoryBundle = sbBundle;
+        return { bundle: sbBundle, health };
       }
     } catch {
       // Fall through cleanly to degraded memory snapshot
@@ -940,7 +1273,8 @@ export async function toggleResilienceInStore(params: {
   modelDisabled?: boolean;
   simulateDbOutage?: boolean;
 }): Promise<{ bundle: PlatformBundle; health: BackendHealth }> {
-  const mem = getMemoryBundle();
+  const current = await getPlatformSnapshot();
+  const mem = current.bundle;
   const nextModelDisabled = params.modelDisabled ?? mem.systemState.modelDisabled;
   const nextDbOutage = params.simulateDbOutage ?? mem.systemState.simulateDbOutage;
 
@@ -973,6 +1307,8 @@ export async function toggleResilienceInStore(params: {
   const health = await inspectBackendHealth(nextDbOutage);
   if (health.backendMode === "postgres") {
     await seedPostgresBundle(mem);
+  } else if (health.backendMode === "supabase-rest") {
+    await seedSupabaseRestBundle(mem);
   }
   return { bundle: mem, health };
 }
@@ -985,7 +1321,8 @@ export async function ingestMetricsCsvInStore(params: {
   rejects: PlatformBundle["ingestRejects"];
   bundle: PlatformBundle;
 }> {
-  const mem = getMemoryBundle();
+  const current = await getPlatformSnapshot();
+  const mem = current.bundle;
   const validDmaIds = new Set(mem.dmas.map((d) => d.dmaId));
   const res = parseDmaMetricsCsv({
     csvText: params.csvText,
@@ -1025,6 +1362,11 @@ export async function ingestMetricsCsvInStore(params: {
   }
 
   globalStore.__jalguardMemoryBundle = mem;
+  if (current.health.backendMode === "postgres") {
+    await seedPostgresBundle(mem);
+  } else if (current.health.backendMode === "supabase-rest") {
+    await seedSupabaseRestBundle(mem);
+  }
   return {
     acceptedCount: res.accepted.length,
     rejects: res.rejects,
