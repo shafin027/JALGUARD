@@ -1,72 +1,208 @@
 {
   "uid": "jalguard-overview",
-  "title": "JalGuard — NRW Command Platform",
-  "tags": ["jalguard", "nrw", "operations"],
+  "title": "JalGuard \u2014 NRW Command Platform",
+  "tags": [
+    "jalguard",
+    "nrw",
+    "operations"
+  ],
   "timezone": "utc",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "10s",
   "editable": true,
   "graphTooltip": 1,
-  "time": { "from": "now-30m", "to": "now" },
-  "templating": { "list": [] },
-  "annotations": { "list": [] },
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
   "panels": [
     {
       "id": 1,
       "type": "stat",
       "title": "Ingest rejects (quarantined rows)",
-      "description": "Rows rejected and logged by schema validation. Should equal the invalid row count replayed (6/6 in the Data_Pack).",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "description": "Cumulative rejected rows processed across validation runs (6 per invalid-ingest replay). Monotonic counter.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
       "targets": [
-        { "refId": "A", "expr": "jalguard_ingest_rejects_total", "instant": true }
+        {
+          "refId": "A",
+          "expr": "jalguard_ingest_rejects_total",
+          "instant": true
+        }
       ],
-      "options": { "textMode": "value_and_name", "colorMode": "background", "graphMode": "none", "justifyMode": "center" },
-      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } }, "overrides": [] }
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 2,
       "type": "stat",
       "title": "Fusion decisions",
       "description": "Number of fusion-policy evaluations recorded (leak / artifact / heat / burst / degraded branches).",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
       "targets": [
-        { "refId": "A", "expr": "jalguard_fusion_decisions_total", "instant": true }
+        {
+          "refId": "A",
+          "expr": "jalguard_fusion_decisions_total",
+          "instant": true
+        }
       ],
-      "options": { "textMode": "value_and_name", "colorMode": "background", "graphMode": "area", "justifyMode": "center" },
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
     },
     {
       "id": 3,
       "type": "stat",
       "title": "Queue compute (ms)",
       "description": "Last queue/fusion compute latency. p95 of the HTTP path is in docs/LOAD_TEST.md (22 ms after the SWR fix).",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
       "targets": [
-        { "refId": "A", "expr": "jalguard_queue_compute_duration_ms", "instant": true }
+        {
+          "refId": "A",
+          "expr": "jalguard_queue_compute_duration_ms",
+          "instant": true
+        }
       ],
-      "options": { "textMode": "value_and_name", "colorMode": "background", "graphMode": "area", "justifyMode": "center" },
-      "fieldConfig": { "defaults": { "unit": "ms", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 50 }, { "color": "red", "value": 200 } ] } }, "overrides": [] }
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "red",
+                "value": 200
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
     },
     {
       "id": 4,
       "type": "stat",
       "title": "Intelligence mode",
       "description": "0 = normal five-role fusion; 1 = kill-switch active (deterministic fallback ranker + review_required).",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
       "targets": [
-        { "refId": "A", "expr": "jalguard_model_disabled", "instant": true }
+        {
+          "refId": "A",
+          "expr": "jalguard_model_disabled",
+          "instant": true
+        }
       ],
-      "options": { "textMode": "value_and_name", "colorMode": "background", "graphMode": "none", "justifyMode": "center" },
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
           "mappings": [
-            { "type": "value", "options": { "0": { "text": "NORMAL", "color": "green" }, "1": { "text": "FALLBACK", "color": "red" } } }
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "NORMAL",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "FALLBACK",
+                  "color": "red"
+                }
+              }
+            }
           ]
         },
         "overrides": []
@@ -76,66 +212,209 @@
       "id": 5,
       "type": "timeseries",
       "title": "API request rate by route",
-      "description": "Requests per second per endpoint — the queue is the hot read path, health/metrics are probes.",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "description": "Requests per second per endpoint \u2014 the queue is the hot read path, health/metrics are probes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
       "targets": [
-        { "refId": "A", "expr": "sum by (route) (rate(jalguard_http_requests_total[1m]))", "legendFormat": "{{route}}" }
+        {
+          "refId": "A",
+          "expr": "sum by (route) (rate(jalguard_http_requests_total[1m]))",
+          "legendFormat": "{{route}}"
+        }
       ],
-      "fieldConfig": { "defaults": { "unit": "reqps", "custom": { "drawStyle": "line", "lineWidth": 1, "fillOpacity": 10 } }, "overrides": [] },
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     },
     {
       "id": 6,
       "type": "timeseries",
       "title": "DMAs in queue snapshot",
       "description": "Number of DMAs currently represented in the ranked queue (8 in the baseline Data_Pack).",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 5 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
       "targets": [
-        { "refId": "A", "expr": "jalguard_queue_dmas_active", "legendFormat": "DMAs" }
+        {
+          "refId": "A",
+          "expr": "jalguard_queue_dmas_active",
+          "legendFormat": "DMAs"
+        }
       ],
-      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "max": 10, "custom": { "drawStyle": "line", "lineWidth": 1 } }, "overrides": [] },
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } }
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 10,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
     },
     {
       "id": 7,
       "type": "timeseries",
       "title": "HTTP responses by status",
       "description": "Status-code mix. 5xx would indicate the platform is failing; the load test gate requires 0% errors.",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 5 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
       "targets": [
-        { "refId": "A", "expr": "sum by (status) (rate(jalguard_http_requests_total[1m]))", "legendFormat": "{{status}}" }
+        {
+          "refId": "A",
+          "expr": "sum by (status) (rate(jalguard_http_requests_total[1m]))",
+          "legendFormat": "{{status}}"
+        }
       ],
-      "fieldConfig": { "defaults": { "unit": "reqps", "custom": { "drawStyle": "bars", "lineWidth": 1, "fillOpacity": 30 } }, "overrides": [] },
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 30
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     },
     {
       "id": 8,
       "type": "timeseries",
       "title": "Case transitions (cumulative)",
       "description": "Human-owned case workflow transitions (assign / acknowledge / escalate / close), each with an immutable audit entry.",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 13 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
       "targets": [
-        { "refId": "A", "expr": "jalguard_case_transitions_total", "legendFormat": "transitions" }
+        {
+          "refId": "A",
+          "expr": "jalguard_case_transitions_total",
+          "legendFormat": "transitions"
+        }
       ],
-      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10 } }, "overrides": [] },
-      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } }
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
     },
     {
       "id": 9,
       "type": "stat",
       "title": "Backend mode",
       "description": "Current persistence path exported by the app: postgres / supabase-rest / degraded-memory (numeric encoding from src/server/observability/metrics.ts).",
-      "datasource": { "type": "prometheus", "uid": "jalguard-prom" },
-      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 13 },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jalguard-prom"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
       "targets": [
-        { "refId": "A", "expr": "jalguard_backend_mode", "instant": true }
+        {
+          "refId": "A",
+          "expr": "jalguard_backend_mode",
+          "instant": true
+        }
       ],
-      "options": { "textMode": "value_and_name", "colorMode": "background", "graphMode": "none", "justifyMode": "center" },
-      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
     }
   ]
 }

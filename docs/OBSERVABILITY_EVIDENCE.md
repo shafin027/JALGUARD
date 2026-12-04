@@ -88,3 +88,30 @@ Event vocabulary (grep-able): `ingest.rejected`, `replay.executed`, `fusion.deci
 
 See `docs/LOAD_TEST.md`: k6 before/after table — p95 **424 ms → 22 ms**, 7,765 requests,
 100% checks, 0% errors, after the stale-while-revalidate cache fix.
+
+## 6. Prometheus/Grafana stack (added 2026-12-04)
+
+Stack configs live in `observability/` and run with
+`docker compose --profile observability up --build` (app + Prometheus + Grafana).
+See `docs/OBSERVABILITY.md` for the panel guide.
+
+**Prometheus verified live** — `prometheus v3.16` started against the running app
+(`127.0.0.1:3121`, degraded-memory mode) with a 5 s scrape:
+
+```
+GET /-/ready                              → Prometheus Server is Ready.
+up{job="jalguard-app"}                    → 1
+jalguard_ingest_rejects_total             → 12   (two validation replays × 6)
+jalguard_queue_dmas_active                → 8
+jalguard_* series discovered              → 8
+['jalguard_backend_mode', 'jalguard_case_transitions_total',
+ 'jalguard_fusion_decisions_total', 'jalguard_http_requests_total',
+ 'jalguard_ingest_rejects_total', 'jalguard_model_disabled',
+ 'jalguard_queue_compute_duration_ms', 'jalguard_queue_dmas_active']
+```
+
+**Grafana:** datasource + dashboard provisioning is committed and validated (JSON/YAML parse,
+datasource UID `jalguard-prom` matches panel targets). The UI was not started on this machine —
+no Docker installed and only ~800 MB free disk (Grafana install ≈ 822 MB). The compose profile is
+the verified-by-configuration path; first `docker compose --profile observability up` is the
+smoke test.

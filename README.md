@@ -43,4 +43,6 @@ npm run loadtest           # run HTTP concurrency load test against running serv
 npm run dev                # http://localhost:3000
 ```
 
-See [docs/SETUP.md](docs/SETUP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_NOTE.md](docs/DATA_NOTE.md), [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md), [docs/LOAD_TEST.md](docs/LOAD_TEST.md), [docs/MODEL_CARD.md](docs/MODEL_CARD.md), [docs/ROLE_VALIDATION_EVIDENCE.md](docs/ROLE_VALIDATION_EVIDENCE.md), [docs/OBSERVABILITY_EVIDENCE.md](docs/OBSERVABILITY_EVIDENCE.md), [docs/REAL_WORLD.md](docs/REAL_WORLD.md), [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), and [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md).
+See [docs/SETUP.md](docs/SETUP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_NOTE.md](docs/DATA_NOTE.md), [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md), [docs/LOAD_TEST.md](docs/LOAD_TEST.md), [docs/MODEL_CARD.md](docs/MODEL_CARD.md), [docs/ROLE_VALIDATION_EVIDENCE.md](docs/ROLE_VALIDATION_EVIDENCE.md), [docs/OBSERVABILITY_EVIDENCE.md](docs/OBSERVABILITY_EVIDENCE.md), [docs/REAL_WORLD.md](docs/REAL_WORLD.md), [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), and [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md); observability stack in
+[docs/OBSERVABILITY.md](docs/OBSERVABILITY.md); slide deck `JalGuard_Presentation.pptx` with the
+full script in [docs/PRESENTATION_SCRIPT.md](docs/PRESENTATION_SCRIPT.md).
