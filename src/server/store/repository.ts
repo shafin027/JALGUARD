@@ -1091,10 +1091,27 @@ export async function getPlatformSnapshot(): Promise<{
   if (cached && Date.now() - cached.cachedAt < SNAPSHOT_CACHE_TTL_MS) {
     return { bundle: cached.bundle, health: cached.health };
   }
-  if (globalStore.__jalguardSnapshotInFlight) {
-    return globalStore.__jalguardSnapshotInFlight;
-  }
 
+  const inFlight = globalStore.__jalguardSnapshotInFlight;
+  if (cached) {
+    // Stale-while-revalidate: serve the last good snapshot immediately and
+    // refresh in the background, so a slow upstream read never blocks readers.
+    // (Every TTL expiry used to stall concurrent requests — the k6 p95 tail.)
+    if (!inFlight) {
+      void startSnapshotRefresh().catch(() => undefined);
+    }
+    return { bundle: cached.bundle, health: cached.health };
+  }
+  if (inFlight) {
+    return inFlight;
+  }
+  return startSnapshotRefresh();
+}
+
+function startSnapshotRefresh(): Promise<{
+  bundle: PlatformBundle;
+  health: BackendHealth;
+}> {
   const loadPromise = (async (): Promise<{
     bundle: PlatformBundle;
     health: BackendHealth;

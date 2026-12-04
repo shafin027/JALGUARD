@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+_reference
+Data_Pack.zip
+NeuraHack_2026___AI_Hackathon_Problem_Statement.pdf
+docs/superpowers
+ui
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+supabase/migrations
+tests

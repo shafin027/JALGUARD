@@ -41,3 +41,35 @@ Executed against `next start -p 3102` wired to live Supabase REST (`npm run load
 - `p95` HTTP request duration `< 250 ms` — **PASS** (`42.63 ms` at 25 VUs, `35.52 ms` at 50 VUs)
 - HTTP failure rate `< 1%` — **PASS** (`0%`)
 - Zero unhandled 5xx responses under 50 concurrent VUs — **PASS** (`0` errors)
+
+## Independent k6 Verification (2026-12-04, k6 v2, live `supabase-rest` backend)
+
+A second, independent harness (standard `k6`, not the native runner above) was executed against
+the production build (`npm run build && next start -p 3101`, live Supabase REST, seeded Data_Pack:
+8 DMAs / 465 metrics). Workload: `80% GET /api/queue`, `15% GET /api/dmas/DMA-GUL-014`,
+`5% GET /api/health`, staged `10 → 50 → 10` VUs over 70 s.
+
+**First run exposed a real tail-latency defect.** When the 3 s cache expired, concurrent requests
+awaited one slow upstream refresh (`p95` 424 ms, max 896 ms), which failed the documented gate:
+
+| Run        | Requests | Throughput     | avg     | p50     | p90      | p95           | max      | Error rate | k6 verdict         |
+| ---------- | -------- | -------------- | ------- | ------- | -------- | ------------- | -------- | ---------- | ------------------ |
+| Before fix | 6,809    | 97.2 req/s     | 34.7 ms | 2.3 ms  | 15.2 ms  | **424.3 ms**  | 896 ms   | 0%         | threshold crossed  |
+| After fix  | 7,765    | 110.7 req/s    | 4.9 ms  | 1.8 ms  | 7.5 ms   | **22.0 ms**   | 113 ms   | 0%         | PASS (exit 0)      |
+
+Checks: `100.00% 7765/7765` succeeded (all three endpoints returned 200 throughout).
+
+**Fix:** `getPlatformSnapshot()` now uses **stale-while-revalidate** — a stale-but-valid snapshot
+is served immediately while one background refresh runs; only the very first load (cold cache)
+blocks on the upstream read. Mutations still invalidate the cache immediately
+(`updateSnapshotCache` on replay / transition / resilience / ingest), and the first-load
+single-flight path is unchanged. Verified after the change: `tsc --noEmit` 0 errors, Vitest
+33/33, ESLint `--max-warnings 0` clean, `next build` succeeds.
+
+Reproduce:
+
+```bash
+npm run build
+PORT=3101 npx next start -p 3101 &
+k6 run -e BASE_URL=http://127.0.0.1:3101 tests/load/queue.js
+```

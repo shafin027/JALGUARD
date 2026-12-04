@@ -27,3 +27,6 @@ coverage/
 # Local-only reference material
 _reference/
 Data_Pack.zip
+
+# Local-only agent skills (third-party Gravitas skill pack, not project code)
+.agents/

@@ -1,0 +1,81 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# JalGuard — one-command reproducible launch (opt-in alternative to Vercel)
+#
+#   docker compose up --build
+#
+# Then open http://localhost:3000
+#
+# Services:
+#   db      — PostgreSQL 16 (the same SQL as Supabase; migration is plain SQL)
+#   migrate — applies supabase/migrations/*.sql once the database is healthy
+#   seed    — loads Data_Pack samples + the labelled 56-day generated history
+#   app     — Next.js standalone server (backendMode = "postgres")
+#
+# NOTE: Docker was NOT installed on the development machine, so this compose
+# file is authored but unexecuted here. The app's postgres path is covered by
+# the same repository code that serves the Supabase deployment; treat the
+# first `docker compose up` as a smoke test, not a verified release.
+# ─────────────────────────────────────────────────────────────────────────────
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: jalguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jalguard_dev_only_change_me}
+      POSTGRES_DB: jalguard
+    ports:
+      - "5433:5432"
+    volumes:
+      - jalguard_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jalguard -d jalguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: postgres:16-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: jalguard
+      PGPASSWORD: ${POSTGRES_PASSWORD:-jalguard_dev_only_change_me}
+      PGDATABASE: jalguard
+    volumes:
+      - ./supabase/migrations:/sql:ro
+    command:
+      [
+        "sh",
+        "-c",
+        "set -e; for f in /sql/*.sql; do echo \"applying $f\"; psql -v ON_ERROR_STOP=1 -f \"$f\"; done",
+      ]
+
+  seed:
+    build:
+      context: .
+      target: builder
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://jalguard:${POSTGRES_PASSWORD:-jalguard_dev_only_change_me}@db:5432/jalguard
+      # Deliberately no SUPABASE_* variables: the app must use the postgres path.
+    command: ["npm", "run", "seed"]
+
+  app:
+    build:
+      context: .
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://jalguard:${POSTGRES_PASSWORD:-jalguard_dev_only_change_me}@db:5432/jalguard
+      LOG_LEVEL: info
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  jalguard_pgdata:
