@@ -32,7 +32,11 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to transition case";
-    const status = message.includes("not found") ? 404 : 500;
+    const status = message.includes("not found")
+      ? 404
+      : message.includes("Invalid transition")
+        ? 409
+        : 500;
     return jsonError("/api/cases/[id]/transition", message, status);
   }
 }

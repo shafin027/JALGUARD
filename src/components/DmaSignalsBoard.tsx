@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { formatUtcShort } from "@/lib/time";
 import type {
+  CitizenReport,
   CriticalSite,
   DmaBoundaryFeature,
   DmaMaster,
+  InferenceMetricInput,
   IngestReject,
   QueueSnapshotRow,
 } from "@/lib/types";
@@ -14,6 +17,7 @@ interface DmaSignalsBoardProps {
   queue: QueueSnapshotRow[];
   criticalSites: CriticalSite[];
   boundaries: DmaBoundaryFeature[];
+  reports: CitizenReport[];
   ingestRejects: IngestReject[];
   busy: boolean;
   onRunInvalidIngest: () => Promise<void>;
@@ -34,6 +38,12 @@ interface HoldoutResponse {
   }>;
 }
 
+interface DmaDetailResponse {
+  ok: boolean;
+  dma: DmaMaster;
+  recentMetrics: InferenceMetricInput[];
+}
+
 function projectCoord(lat: number, lon: number): [number, number] {
   const minLon = 90.345;
   const maxLon = 90.455;
@@ -49,12 +59,32 @@ export function DmaSignalsBoard({
   queue,
   criticalSites,
   boundaries,
+  reports,
   ingestRejects,
   busy,
   onRunInvalidIngest,
 }: DmaSignalsBoardProps) {
   const [holdoutReport, setHoldoutReport] = useState<HoldoutResponse | null>(null);
   const [runningHoldout, setRunningHoldout] = useState(false);
+  const [selectedDmaDetail, setSelectedDmaDetail] = useState<DmaDetailResponse | null>(null);
+  const [loadingDma, setLoadingDma] = useState<string | null>(null);
+
+  const inspectDma = async (dmaId: string) => {
+    if (selectedDmaDetail?.dma.dmaId === dmaId) {
+      setSelectedDmaDetail(null);
+      return;
+    }
+    setLoadingDma(dmaId);
+    try {
+      const res = await fetch(`/api/dmas/${encodeURIComponent(dmaId)}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as DmaDetailResponse;
+        setSelectedDmaDetail(data);
+      }
+    } finally {
+      setLoadingDma(null);
+    }
+  };
 
   const runHoldout = async () => {
     setRunningHoldout(true);
@@ -77,7 +107,7 @@ export function DmaSignalsBoard({
             Signals &amp; DMA Board
           </h2>
           <span className="text-[12px] text-[#7a7a7a]">
-            grayscale status encoding — no decorative color
+            grayscale status encoding — click any DMA to inspect obs_ts vs applied_ts
           </span>
         </div>
         <p className="text-[#3c3c3c] mb-6 max-w-[74ch]">
@@ -86,7 +116,7 @@ export function DmaSignalsBoard({
           `DMA-MDP-007`); the remaining 6 render on centroids (documented Data_Pack limitation).
         </p>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.95fr] gap-6 mb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.95fr] gap-6 mb-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {dmas.map((dma) => {
               const q = queue.find((item) => item.dmaId === dma.dmaId);
@@ -108,11 +138,16 @@ export function DmaSignalsBoard({
                 isLeak && !isDegradedOrArtifact ? "text-[#bdbdbd]" : "text-[#7a7a7a]";
 
               return (
-                <div key={dma.dmaId} className={`border-2 border-[#111] p-3.5 ${cardStyle}`}>
+                <button
+                  key={dma.dmaId}
+                  type="button"
+                  onClick={() => void inspectDma(dma.dmaId)}
+                  className={`text-left border-2 border-[#111] p-3.5 cursor-pointer transition-transform hover:-translate-y-0.5 ${cardStyle}`}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-[13.5px]">{dma.dmaId}</span>
                     <span className={`text-[11px] ${mutedClass}`}>
-                      {q?.feedStatus.toUpperCase() ?? "LIVE"}
+                      {loadingDma === dma.dmaId ? "..." : (q?.feedStatus.toUpperCase() ?? "LIVE")}
                     </span>
                   </div>
                   <div className={`text-[12px] mb-2 ${mutedClass}`}>
@@ -125,7 +160,7 @@ export function DmaSignalsBoard({
                   >
                     {q ? `${q.patternLabel} (conf ${q.confidence.toFixed(2)})` : "within baseline"}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -221,6 +256,58 @@ export function DmaSignalsBoard({
           </div>
         </div>
 
+        {selectedDmaDetail && (
+          <div className="pixel-card p-4 mb-8">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <b className="font-pixel text-[14px] uppercase">
+                  {selectedDmaDetail.dma.dmaId} — Telemetry &amp; Provenance (obs_ts vs applied_ts)
+                </b>
+                <div className="text-[12px] text-[#7a7a7a]">
+                  Last 10 records · ground_truth_tag strictly stripped from API/inference
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedDmaDetail(null)}
+                className="pixel-btn pixel-btn-outline text-[11px] px-2.5 py-1"
+              >
+                Close
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse border border-[#111] bg-white text-[12px]">
+                <thead>
+                  <tr className="bg-[#e9e9e9] border-b border-[#111] text-left">
+                    <th className="p-2">obs_ts (UTC)</th>
+                    <th className="p-2">applied_ts (UTC)</th>
+                    <th className="p-2">Night Flow (kL/h)</th>
+                    <th className="p-2">Metered (kL)</th>
+                    <th className="p-2">Inflow (kL)</th>
+                    <th className="p-2">Flags</th>
+                    <th className="p-2">Source / Generated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedDmaDetail.recentMetrics.slice(-10).map((m, idx) => (
+                    <tr key={`${m.ts}-${m.source}-${idx}`} className="border-b border-[#c9c9c9]">
+                      <td className="p-2">{formatUtcShort(m.obsTs)}</td>
+                      <td className="p-2">{formatUtcShort(m.appliedTs)}</td>
+                      <td className="p-2 font-bold">{m.nightFlowKlH}</td>
+                      <td className="p-2">{m.meteredConsumptionKl}</td>
+                      <td className="p-2">{m.inflowKl ?? "null (partial)"}</td>
+                      <td className="p-2">{m.dataQualityFlags.join("|")}</td>
+                      <td className="p-2">
+                        {m.source} · generated={String(m.generated)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <div id="quarantine" className="pt-2">
           <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
             <div className="flex items-baseline gap-3 flex-wrap">
@@ -299,7 +386,7 @@ export function DmaSignalsBoard({
             </div>
           )}
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto mb-6">
             <table className="w-full border-collapse bg-[#f7f7f7] border-2 border-[#111] text-[12.5px]">
               <thead>
                 <tr className="bg-[#e9e9e9] border-b-2 border-[#111] text-left text-[11px] uppercase tracking-[0.07em]">
@@ -322,6 +409,48 @@ export function DmaSignalsBoard({
                     <td className="p-2.5">{rej.reason}</td>
                     <td className="p-2.5 font-mono text-[11px] text-[#3c3c3c]">
                       {JSON.stringify(rej.raw)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h4 className="font-pixel text-[14px] uppercase mb-2">
+            Citizen Report NLP &amp; Gazetteer Trace ({reports.length} raw →{" "}
+            {new Set(reports.map((r) => r.dupGroup)).size} unique)
+          </h4>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse bg-[#f7f7f7] border-2 border-[#111] text-[12px]">
+              <thead>
+                <tr className="bg-[#e9e9e9] border-b-2 border-[#111] text-left text-[11px] uppercase tracking-[0.06em]">
+                  <th className="p-2">Report</th>
+                  <th className="p-2">Text</th>
+                  <th className="p-2">Label → Detected</th>
+                  <th className="p-2">DMA Resolve</th>
+                  <th className="p-2">Dedup Group</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reports.slice(0, 15).map((r) => (
+                  <tr key={r.reportId} className="border-b border-[#c9c9c9]">
+                    <td className="p-2 font-bold whitespace-nowrap">{r.reportId}</td>
+                    <td className="p-2">
+                      {r.text}
+                      {r.ambiguousIntent && (
+                        <span className="ml-1.5 border border-[#111] px-1 text-[10px] bg-white">
+                          ambiguous_intent
+                        </span>
+                      )}
+                    </td>
+                    <td className="p-2 whitespace-nowrap">
+                      {r.languageLabel} → <b>{r.languageDetected}</b>
+                    </td>
+                    <td className="p-2 whitespace-nowrap">
+                      {r.dmaResolved ?? "UNMAPPED"} ({r.resolveMethod})
+                    </td>
+                    <td className="p-2 whitespace-nowrap">
+                      {r.isDuplicate ? `dup → ${r.dupGroup}` : `root (${r.dupGroup})`}
                     </td>
                   </tr>
                 ))}

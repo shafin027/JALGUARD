@@ -10,6 +10,7 @@ import { FusionPolicyPanel } from "./FusionPolicyPanel";
 import { HeaderBar } from "./HeaderBar";
 import { HeroSentinel } from "./HeroSentinel";
 import { RunbookPanel } from "./RunbookPanel";
+import { AccuracyPanel } from "./AccuracyPanel";
 
 interface JalGuardConsoleProps {
   initialBundle: PlatformBundle;
@@ -62,13 +63,16 @@ export function JalGuardConsole({
     }
   };
 
-  const handleToggleModelKill = async (nextDisabled: boolean) => {
+  const handleToggleResilience = async (patch: {
+    modelDisabled?: boolean;
+    simulateDbOutage?: boolean;
+  }) => {
     setBusy(true);
     try {
       const res = await fetch("/api/resilience", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ modelDisabled: nextDisabled }),
+        body: JSON.stringify(patch),
       });
       if (!res.ok) return;
       const data = (await res.json()) as Partial<PlatformBundle> & {
@@ -185,10 +189,12 @@ export function JalGuardConsole({
           activeScenario={bundle.systemState.activeScenario}
           globalIngestStatus={bundle.systemState.globalIngestStatus}
           modelDisabled={bundle.systemState.modelDisabled}
+          simulateDbOutage={bundle.systemState.simulateDbOutage}
           degradedReason={degradedReason}
           busy={busy}
           onReplay={handleReplay}
-          onToggleModelKill={handleToggleModelKill}
+          onToggleModelKill={(next) => handleToggleResilience({ modelDisabled: next })}
+          onToggleDbOutage={(next) => handleToggleResilience({ simulateDbOutage: next })}
           onSelectDmaCase={handleSelectDmaCase}
         />
         <CaseWorkflow
@@ -208,10 +214,12 @@ export function JalGuardConsole({
           queue={bundle.queue}
           criticalSites={bundle.criticalSites}
           boundaries={bundle.boundaries}
+          reports={bundle.reports}
           ingestRejects={bundle.ingestRejects}
           busy={busy}
           onRunInvalidIngest={handleRunInvalidIngest}
         />
+        <AccuracyPanel bundle={bundle} busy={busy} onReplay={handleReplay} />
         <RunbookPanel backendMode={backendMode} policyVersion={bundle.systemState.policyVersion} />
       </main>
     </div>

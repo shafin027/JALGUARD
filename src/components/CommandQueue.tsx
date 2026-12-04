@@ -9,10 +9,12 @@ interface CommandQueueProps {
   activeScenario: ScenarioId;
   globalIngestStatus: "ok" | "degraded" | "down";
   modelDisabled: boolean;
+  simulateDbOutage: boolean;
   degradedReason: string | null;
   busy: boolean;
   onReplay: (scenario: ScenarioId | "reset") => Promise<void>;
   onToggleModelKill: (nextDisabled: boolean) => Promise<void>;
+  onToggleDbOutage: (nextOutage: boolean) => Promise<void>;
   onSelectDmaCase: (dmaId: string) => void;
 }
 
@@ -63,10 +65,12 @@ export function CommandQueue({
   activeScenario,
   globalIngestStatus,
   modelDisabled,
+  simulateDbOutage,
   degradedReason,
   busy,
   onReplay,
   onToggleModelKill,
+  onToggleDbOutage,
   onSelectDmaCase,
 }: CommandQueueProps) {
   const [expandedDma, setExpandedDma] = useState<string | null>("DMA-GUL-014");
@@ -140,7 +144,17 @@ export function CommandQueue({
                 modelDisabled ? "bg-[#111] text-[#f5f5f5]" : "pixel-btn-outline"
               }`}
             >
-              {modelDisabled ? "Restore Intel Models" : "Kill Intel Model (Fallback Demo)"}
+              {modelDisabled ? "Restore Intel Models" : "Kill Intel Model (Fallback)"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void onToggleDbOutage(!simulateDbOutage)}
+              className={`pixel-btn text-[12px] px-3 py-2 ${
+                simulateDbOutage ? "bg-[#111] text-[#f5f5f5]" : "pixel-btn-outline"
+              }`}
+            >
+              {simulateDbOutage ? "Restore Supabase DB" : "Simulate DB Outage"}
             </button>
           </div>
         </div>

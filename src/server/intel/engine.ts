@@ -1,4 +1,5 @@
 import type {
+  CaseRecord,
   CitizenReport,
   Crew,
   CriticalSite,
@@ -34,6 +35,7 @@ export function computeQueueAndFusion(params: {
   overlays: FeedOverlay[];
   reports: CitizenReport[];
   workOrders: WorkOrder[];
+  activeCases?: CaseRecord[];
   modelDisabled: boolean;
   nowIso?: string;
 }): { queue: QueueSnapshotRow[]; fusionLog: FusionLogEntry[] } {
@@ -93,6 +95,7 @@ export function computeQueueAndFusion(params: {
       temporal,
       hydraulic,
       citizen,
+      activeCases: params.activeCases,
     });
 
     const fused = fuseDmaIntelligence({

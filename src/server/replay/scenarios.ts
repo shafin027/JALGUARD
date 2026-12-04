@@ -325,9 +325,19 @@ export function applyScenarioToBundle(
     overlays,
     reports: bundle.reports,
     workOrders: bundle.workOrders,
+    activeCases: bundle.cases,
     modelDisabled: bundle.systemState.modelDisabled,
     nowIso: new Date().toISOString(),
   });
+
+  // Keep case confidence & reviewRequired synchronized with recomputed queue
+  for (const c of bundle.cases) {
+    const q = queue.find((item) => item.dmaId === c.dmaId);
+    if (q) {
+      c.confidence = q.confidence;
+      c.reviewRequired = q.reviewRequired;
+    }
+  }
 
   bundle.overlays = overlays;
   bundle.queue = queue;

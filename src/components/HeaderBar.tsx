@@ -101,6 +101,12 @@ export function HeaderBar({
             Quarantine
           </a>
           <a
+            href="#accuracy"
+            className="no-underline pb-0.5 border-b-2 border-transparent hover:border-[#111]"
+          >
+            Accuracy
+          </a>
+          <a
             href="#docs"
             className="no-underline pb-0.5 border-b-2 border-transparent hover:border-[#111]"
           >

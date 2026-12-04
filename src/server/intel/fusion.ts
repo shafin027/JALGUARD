@@ -51,14 +51,24 @@ export function fuseDmaIntelligence(params: {
   const isPhysicalLeak = temporal.causes.includes("physical_loss_uplift");
   const isHeatSurge = temporal.causes.includes("heat_demand_surge");
   const hasBurstConflict = citizen.burstDetected && !isPhysicalLeak;
+  const hasHydraulicStress =
+    !isBillingArtifact &&
+    !hasBurstConflict &&
+    isPhysicalLeak &&
+    hydraulic.openPressureEvents.length > 0 &&
+    hydraulic.feedStatus !== "offline";
+
+  if (hasHydraulicStress && !patterns.includes("hydraulic_stress")) {
+    patterns.push("hydraulic_stress");
+  }
 
   if (isBillingArtifact) {
     confidence = 0.15;
-    reviewRequired = false;
+    reviewRequired = true;
     patternLabel = "Billing artifact signature";
-    nextStep = "Meter audit suggested — do not treat negative apparent loss as physical leak";
+    nextStep = "Meter audit review — do not treat negative apparent loss as physical leak";
     caveat =
-      "Negative apparent loss + flat night flow = billing batch artifact. Meter audit suggested.";
+      "Negative apparent loss + flat night flow = billing batch artifact. Meter audit review required.";
     score = 0.08;
   } else if (hasBurstConflict) {
     patterns.splice(0, patterns.length, "report_burst_conflict");
@@ -131,6 +141,9 @@ export function fuseDmaIntelligence(params: {
   }
 
   confidence = Number(Math.max(0.05, Math.min(0.95, confidence)).toFixed(2));
+  if (confidence < policy.thresholds.reviewRequiredConfidenceThreshold) {
+    reviewRequired = true;
+  }
   const confidenceTier = tierFromConfidence(confidence);
 
   const row: QueueSnapshotRow = {

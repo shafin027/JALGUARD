@@ -40,7 +40,27 @@ export interface BackendHealth {
 const globalStore = globalThis as unknown as {
   __jalguardMemoryBundle?: PlatformBundle;
   __jalguardBoundaries?: DmaBoundaryFeature[];
+  __jalguardSnapshotCache?: {
+    bundle: PlatformBundle;
+    health: BackendHealth;
+    cachedAt: number;
+  };
+  __jalguardSnapshotInFlight?: Promise<{
+    bundle: PlatformBundle;
+    health: BackendHealth;
+  }>;
 };
+
+const SNAPSHOT_CACHE_TTL_MS = 3_000;
+
+function updateSnapshotCache(bundle: PlatformBundle, health: BackendHealth): void {
+  globalStore.__jalguardMemoryBundle = bundle;
+  globalStore.__jalguardSnapshotCache = {
+    bundle,
+    health,
+    cachedAt: Date.now(),
+  };
+}
 
 function getBoundaries(): DmaBoundaryFeature[] {
   if (!globalStore.__jalguardBoundaries) {
@@ -1067,32 +1087,51 @@ export async function getPlatformSnapshot(): Promise<{
   bundle: PlatformBundle;
   health: BackendHealth;
 }> {
-  const mem = getMemoryBundle();
-  const health = await inspectBackendHealth(mem.systemState.simulateDbOutage);
-
-  if (health.backendMode === "postgres") {
-    try {
-      const pgBundle = await readPostgresBundle();
-      if (pgBundle) {
-        globalStore.__jalguardMemoryBundle = pgBundle;
-        return { bundle: pgBundle, health };
-      }
-    } catch {
-      // Fall through cleanly to degraded memory snapshot
-    }
-  } else if (health.backendMode === "supabase-rest") {
-    try {
-      const sbBundle = await readSupabaseRestBundle();
-      if (sbBundle) {
-        globalStore.__jalguardMemoryBundle = sbBundle;
-        return { bundle: sbBundle, health };
-      }
-    } catch {
-      // Fall through cleanly to degraded memory snapshot
-    }
+  const cached = globalStore.__jalguardSnapshotCache;
+  if (cached && Date.now() - cached.cachedAt < SNAPSHOT_CACHE_TTL_MS) {
+    return { bundle: cached.bundle, health: cached.health };
+  }
+  if (globalStore.__jalguardSnapshotInFlight) {
+    return globalStore.__jalguardSnapshotInFlight;
   }
 
-  return { bundle: mem, health };
+  const loadPromise = (async (): Promise<{
+    bundle: PlatformBundle;
+    health: BackendHealth;
+  }> => {
+    const mem = getMemoryBundle();
+    const health = await inspectBackendHealth(mem.systemState.simulateDbOutage);
+
+    if (health.backendMode === "postgres") {
+      try {
+        const pgBundle = await readPostgresBundle();
+        if (pgBundle) {
+          updateSnapshotCache(pgBundle, health);
+          return { bundle: pgBundle, health };
+        }
+      } catch {
+        // Fall through cleanly to degraded memory snapshot
+      }
+    } else if (health.backendMode === "supabase-rest") {
+      try {
+        const sbBundle = await readSupabaseRestBundle();
+        if (sbBundle) {
+          updateSnapshotCache(sbBundle, health);
+          return { bundle: sbBundle, health };
+        }
+      } catch {
+        // Fall through cleanly to degraded memory snapshot
+      }
+    }
+
+    updateSnapshotCache(mem, health);
+    return { bundle: mem, health };
+  })().finally(() => {
+    globalStore.__jalguardSnapshotInFlight = undefined;
+  });
+
+  globalStore.__jalguardSnapshotInFlight = loadPromise;
+  return loadPromise;
 }
 
 export async function replayScenarioInStore(scenario: ScenarioId | "reset"): Promise<{
@@ -1121,9 +1160,21 @@ export async function replayScenarioInStore(scenario: ScenarioId | "reset"): Pro
   } else if (health.backendMode === "supabase-rest") {
     await seedSupabaseRestBundle(nextBundle);
   }
+  updateSnapshotCache(nextBundle, health);
 
   return { bundle: nextBundle, health };
 }
+
+const ALLOWED_TRANSITIONS: Record<
+  CaseStatus,
+  Array<"assign" | "acknowledge" | "escalate" | "close" | "reopen">
+> = {
+  OPEN: ["assign", "escalate", "close"],
+  ASSIGNED: ["acknowledge", "escalate", "close"],
+  ACKNOWLEDGED: ["escalate", "close"],
+  ESCALATED: ["assign", "close"],
+  CLOSED: ["reopen"],
+};
 
 export async function transitionCaseInStore(params: {
   caseId: string;
@@ -1142,6 +1193,11 @@ export async function transitionCaseInStore(params: {
   const target = bundle.cases.find((c) => c.caseId === params.caseId);
   if (!target) {
     throw new Error(`Case ${params.caseId} not found`);
+  }
+  if (!ALLOWED_TRANSITIONS[target.status].includes(params.action)) {
+    throw new Error(
+      `Invalid transition: cannot "${params.action}" a case currently in status ${target.status}`,
+    );
   }
 
   const nowIso = new Date().toISOString();
@@ -1215,6 +1271,11 @@ export async function transitionCaseInStore(params: {
     if (db) {
       await db.transaction(async (tx) => {
         await tx
+          .select()
+          .from(schema.cases)
+          .where(eq(schema.cases.caseId, target.caseId))
+          .for("update");
+        await tx
           .update(schema.cases)
           .set({
             status: nextStatus,
@@ -1266,6 +1327,7 @@ export async function transitionCaseInStore(params: {
     }
   }
 
+  updateSnapshotCache(bundle, health);
   return { updatedCase: target, auditEntry, bundle };
 }
 
@@ -1291,6 +1353,7 @@ export async function toggleResilienceInStore(params: {
     overlays: mem.overlays,
     reports: mem.reports,
     workOrders: mem.workOrders,
+    activeCases: mem.cases,
     modelDisabled: nextModelDisabled,
     nowIso: new Date().toISOString(),
   });
@@ -1310,6 +1373,7 @@ export async function toggleResilienceInStore(params: {
   } else if (health.backendMode === "supabase-rest") {
     await seedSupabaseRestBundle(mem);
   }
+  updateSnapshotCache(mem, health);
   return { bundle: mem, health };
 }
 
@@ -1351,6 +1415,7 @@ export async function ingestMetricsCsvInStore(params: {
       overlays: mem.overlays,
       reports: mem.reports,
       workOrders: mem.workOrders,
+      activeCases: mem.cases,
       modelDisabled: mem.systemState.modelDisabled,
     });
     mem.queue = queue;
@@ -1367,6 +1432,7 @@ export async function ingestMetricsCsvInStore(params: {
   } else if (current.health.backendMode === "supabase-rest") {
     await seedSupabaseRestBundle(mem);
   }
+  updateSnapshotCache(mem, current.health);
   return {
     acceptedCount: res.accepted.length,
     rejects: res.rejects,

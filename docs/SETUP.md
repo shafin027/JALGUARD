@@ -49,3 +49,4 @@ Or import `https://github.com/shafin027/JALGUARD.git` directly in the Vercel Das
 - Prometheus metrics: `GET /api/metrics`
 - Scenario replay CLI: `npm run replay B` (`base`, `a`, `b`, `c`, `d`, `e`, `reset`)
 - Ingest + holdout validation: `npm run validate:ingest`
+- Concurrency load test: `npm run loadtest` (against `http://127.0.0.1:3102`, pass `BASE_URL` or arg for deployed URL)

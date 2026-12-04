@@ -1,6 +1,7 @@
 import policy from "@/lib/policy.json";
 import { haversineMeters } from "@/lib/time";
 import type {
+  CaseRecord,
   Crew,
   CriticalSite,
   DmaMaster,
@@ -40,8 +41,9 @@ export function assessImpactAndCrewRole(params: {
   temporal: TemporalAssessment;
   hydraulic: HydraulicAssessment;
   citizen: CitizenAssessment;
+  activeCases?: CaseRecord[];
 }): ImpactRankAssessment {
-  const { dma, crews, criticalSites, temporal, hydraulic, citizen } = params;
+  const { dma, crews, criticalSites, temporal, hydraulic, citizen, activeCases = [] } = params;
   const dmaSites = criticalSites.filter((s) => s.dmaId === dma.dmaId);
 
   let nearestCriticalSiteNote: string | null = null;
@@ -79,9 +81,23 @@ export function assessImpactAndCrewRole(params: {
     crewSummary = "—";
     crewFitScore = 0.15;
   } else if (availableCrew) {
-    crewSummary = `${availableCrew.crewId} ✓ avail (${availableCrew.maxJobsPerShift} cap)`;
-    dispatchableTonight = true;
-    crewFitScore = 1.0;
+    const activeAssignedToCrew = activeCases.filter(
+      (c) =>
+        c.status !== "CLOSED" &&
+        c.status !== "OPEN" &&
+        c.owner === availableCrew.crewId &&
+        c.dmaId !== dma.dmaId,
+    ).length;
+    const remainingCap = Math.max(0, availableCrew.maxJobsPerShift - activeAssignedToCrew);
+    if (remainingCap > 0) {
+      crewSummary = `${availableCrew.crewId} ✓ avail (${remainingCap}/${availableCrew.maxJobsPerShift} cap)`;
+      dispatchableTonight = true;
+      crewFitScore = 1.0;
+    } else {
+      crewSummary = `${availableCrew.crewId} · capacity full (${availableCrew.maxJobsPerShift}/${availableCrew.maxJobsPerShift})`;
+      dispatchableTonight = false;
+      crewFitScore = 0.35;
+    }
   } else if (offShiftCrew) {
     crewSummary = `${offShiftCrew.crewId} · off shift`;
     dispatchableTonight = false;

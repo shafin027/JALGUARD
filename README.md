@@ -32,6 +32,7 @@ cp .env.example .env       # add DATABASE_URL (Supabase IPv4 Pooler), SUPABASE_U
 npm run db:push            # or run supabase/migrations/0001_init.sql in Supabase SQL Editor
 npm run seed               # validate & seed baseline + 8-week generated history
 npm test                   # run Vitest unit & integration suite
+npm run loadtest           # run HTTP concurrency load test against running server
 npm run dev                # http://localhost:3000
 ```
 
