@@ -47,15 +47,23 @@ in API (`/api/health`, `policyVersion`, `/api/model`) ✅ · case audit trail �
    standalone build layout is verified, the image build needs a first `docker compose up`.
 4. Auth is intentionally simplified to a role switcher (allowed by the statement); no real PII.
 
-## Clean-clone check
+## Clean-clone check — executed 2026-12-04 (PASS)
 
 ```bash
-git clone https://github.com/shafin027/JALGUARD.git && cd JALGUARD
-npm ci
-npm test          # 39/39
-npm run build
-npm start         # works without env vars in degraded-memory mode
-curl localhost:3000/api/health
+git clone --depth 1 https://github.com/shafin027/JALGUARD.git && cd JALGUARD
+npm ci && npx vitest run     # 7 files, 39/39 passed
+npx tsx src/cli/replay.ts b  # GUL-014 #1 conf 0.79 · DHN-003 #3 verification-first conf 0.41
+npm run build                # compiled successfully
+next start                   # no .env at all
+curl /api/health             # status degraded · mode degraded-memory · 8 DMAs · 465 metrics
+curl /                       # HTTP 200
 ```
 
-Result recorded in the team runbook at submission time (see final commit message).
+Meaning: a judge can clone the repo and run the full platform **with zero configuration** —
+it falls back to the in-memory Data_Pack and the demo still works (honest `degraded` health status).
+For the full Supabase-backed mode, follow `docs/SETUP.md`.
+
+Remaining before submission: **deploy to Vercel** (`vercel link && vercel --prod` with the four env
+vars in `docs/SETUP.md`) and paste the deployed URL into the submission form. That step needs the
+team's Vercel account; everything else in this checklist is verified.
+
