@@ -11,6 +11,7 @@ import type { HydraulicAssessment } from "./r2-hydraulic";
 import type { ImpactRankAssessment } from "./r4-ranker";
 import type { TemporalAssessment } from "./r1-temporal";
 import type { CitizenAssessment } from "./r3-citizen";
+import type { MlAssessment } from "./r5-ml";
 
 export interface FusionOutput {
   row: QueueSnapshotRow;
@@ -29,9 +30,10 @@ export function fuseDmaIntelligence(params: {
   hydraulic: HydraulicAssessment;
   citizen: CitizenAssessment;
   impact: ImpactRankAssessment;
+  ml?: MlAssessment;
   nowIso: string;
 }): FusionOutput {
-  const { dma, temporal, hydraulic, citizen, impact, nowIso } = params;
+  const { dma, temporal, hydraulic, citizen, impact, ml, nowIso } = params;
   const patterns: RiskPatternType[] = [...temporal.causes];
   const evidence: string[] = [...temporal.evidence, ...citizen.evidence, ...hydraulic.evidence];
 
@@ -115,6 +117,22 @@ export function fuseDmaIntelligence(params: {
         : null;
   }
 
+  // R5 (trained logistic model) may nudge suspicion confidence for physical-leak
+  // patterns only, within a hard ±0.08 band — and never into HIGH tier. Without
+  // field verification, "suspected loss" must stay MED at most (0.79 cap), even
+  // when the model is maximally confident. Artifact, burst-conflict and
+  // degraded-feed caps remain rule-owned.
+  if (ml && isPhysicalLeak && !isBillingArtifact && !hasBurstConflict) {
+    const delta = (ml.probability - 0.5) * 0.16;
+    confidence = Number(Math.max(0.15, Math.min(0.79, confidence + delta)).toFixed(2));
+    score = Number(
+      Math.max(0, Math.min(1, score + (ml.probability - 0.5) * 0.1)).toFixed(4),
+    );
+    evidence.unshift(
+      `R5 ML P(leak onset)=${ml.probability.toFixed(2)} · ${ml.modelVersion ?? "heuristic fallback"}`,
+    );
+  }
+
   // Apply Scenario C / degraded telemetry & partial-record penalties
   if (hydraulic.inflowMissing) {
     confidence = Math.max(0.15, confidence - policy.thresholds.missingInflowConfidencePenalty);
@@ -160,6 +178,7 @@ export function fuseDmaIntelligence(params: {
       hydraulic.contribution,
       citizen.contribution,
       impact.contribution,
+      ...(ml ? [ml.contribution] : []),
     ],
     crewSummary: impact.crewSummary,
     dispatchableTonight: impact.dispatchableTonight,
@@ -205,6 +224,7 @@ export function fuseDmaIntelligence(params: {
           r2: hydraulic.score,
           r3: citizen.score,
           r4: impact.weightedScore,
+          ...(ml ? { r5: ml.probability } : {}),
         },
       }
     : null;

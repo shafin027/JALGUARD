@@ -148,7 +148,7 @@ export interface WorkOrder {
 }
 
 export interface RoleContribution {
-  roleId: "R1" | "R2" | "R3" | "R4";
+  roleId: "R1" | "R2" | "R3" | "R4" | "R5";
   roleName: string;
   status: "active" | "degraded" | "offline" | "fallback";
   score: number;

@@ -18,6 +18,7 @@ import { assessTemporalRole } from "./r1-temporal";
 import { assessHydraulicRole } from "./r2-hydraulic";
 import { assessCitizenRole } from "./r3-citizen";
 import { assessImpactAndCrewRole } from "./r4-ranker";
+import { featuresFromTemporal, scoreRisk } from "./r5-ml";
 
 /**
  * Strips `groundTruthTag` before any inference role or ranker inspects metrics.
@@ -104,6 +105,7 @@ export function computeQueueAndFusion(params: {
       hydraulic,
       citizen,
       impact,
+      ml: scoreRisk(featuresFromTemporal(temporal)),
       nowIso,
     });
     unsortedRows.push(fused.row);

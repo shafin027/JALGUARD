@@ -331,7 +331,7 @@ export function CommandQueue({
         </div>
 
         <div className="mt-3 flex items-center justify-between text-[12px] text-[#7a7a7a] flex-wrap gap-2">
-          <span>Click any row to inspect the 4-role trace (R1–R4).</span>
+          <span>Click any row to inspect the 5-role trace (R1–R5).</span>
           <button
             type="button"
             onClick={() => setShowAllBaseline((prev) => !prev)}

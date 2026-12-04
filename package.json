@@ -18,6 +18,8 @@
     "seed": "tsx src/cli/seed.ts",
     "replay": "tsx src/cli/replay.ts",
     "validate:ingest": "tsx src/cli/validate.ts",
+    "train": "tsx src/cli/train.ts",
+    "eval:model": "tsx src/cli/eval-model.ts",
     "loadtest": "tsx src/cli/load-test.ts"
   },
   "dependencies": {

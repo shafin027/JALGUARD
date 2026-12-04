@@ -27,6 +27,18 @@ interface HoldoutReport {
   allPassed: boolean;
 }
 
+interface ModelCardData {
+  version: string;
+  trainedAt: string;
+  threshold: number;
+  features: string[];
+  weights: number[];
+  bias: number;
+  dataset: { positives?: number; negatives?: number; days?: number; seed?: number };
+  testMetrics: Record<string, number>;
+  influence: string;
+}
+
 interface AccuracyPanelProps {
   bundle: PlatformBundle;
   busy: boolean;
@@ -62,6 +74,21 @@ export function AccuracyPanel({ bundle, busy, onReplay }: AccuracyPanelProps) {
   const [holdout, setHoldout] = useState<HoldoutReport | null>(null);
   const [holdoutError, setHoldoutError] = useState<string | null>(null);
   const [holdoutBusy, setHoldoutBusy] = useState(false);
+  const [modelCard, setModelCard] = useState<ModelCardData | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/model", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { model?: ModelCardData } | null) => {
+        if (!cancelled && data?.model) setModelCard(data.model);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const seenPatternsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -339,6 +366,91 @@ export function AccuracyPanel({ bundle, busy, onReplay }: AccuracyPanelProps) {
               Real telemetry is often incomplete; it must degrade safely, not vanish.
             </p>
           </div>
+        </div>
+
+        <div className="border-2 border-[#111] bg-[#f7f7f7] shadow-[6px_6px_0_rgba(0,0,0,0.12)] p-5 mt-7">
+          <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+            <h3 className="font-pixel text-[15px] uppercase">Trained model (R5)</h3>
+            {modelCard ? (
+              <span className="inline-block bg-[#111] text-white border-2 border-[#111] px-2.5 py-1 text-[11.5px] font-bold tracking-[0.05em]">
+                ACTIVE · {modelCard.version}
+              </span>
+            ) : (
+              <span className="text-[11.5px] text-[#7a7a7a]">model card unavailable</span>
+            )}
+          </div>
+
+          {modelCard ? (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <p className="text-[12px] text-[#3c3c3c] mb-2">
+                    Logistic regression trained in TypeScript on the generated 56-day history +
+                    seeded onset augmentation. Scores the temporal signature only; hydraulic and
+                    citizen rules stay rule-owned. Influence is <b>bounded</b>: {modelCard.influence}.
+                  </p>
+                  <table className="w-full border-collapse text-[12px]">
+                    <thead>
+                      <tr className="bg-[#e9e9e9]">
+                        <th className="text-left px-2 py-1 border-b-2 border-[#111]">Feature</th>
+                        <th className="text-left px-2 py-1 border-b-2 border-[#111]">Weight</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {modelCard.features.map((f, i) => (
+                        <tr key={f} className="border-b border-[#c9c9c9]">
+                          <td className="px-2 py-1">{f}</td>
+                          <td className="px-2 py-1 font-bold">
+                            {(modelCard.weights[i] ?? 0) >= 0 ? "+" : ""}
+                            {(modelCard.weights[i] ?? 0).toFixed(3)}
+                          </td>
+                        </tr>
+                      ))}
+                      <tr>
+                        <td className="px-2 py-1 text-[#7a7a7a]">bias</td>
+                        <td className="px-2 py-1 text-[#7a7a7a]">{modelCard.bias.toFixed(3)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {[
+                      ["accuracy", modelCard.testMetrics.accuracy],
+                      ["precision", modelCard.testMetrics.precision],
+                      ["recall", modelCard.testMetrics.recall],
+                      ["f1", modelCard.testMetrics.f1],
+                    ].map(([label, value]) => (
+                      <span key={String(label)} className="border border-[#111] bg-white px-2 py-1 text-[11.5px]">
+                        <b>{String(label)}</b>{" "}
+                        {typeof value === "number" ? value.toFixed(3) : "—"}
+                      </span>
+                    ))}
+                    <span className="border border-[#111] bg-white px-2 py-1 text-[11.5px]">
+                      <b>test n</b> {modelCard.testMetrics.n ?? "—"}
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] text-[#7a7a7a]">
+                    Synthetic held-out split · trained {modelCard.trainedAt.slice(0, 19)}Z ·{" "}
+                    {modelCard.dataset.positives ?? "?"} pos / {modelCard.dataset.negatives ?? "?"} neg ·{" "}
+                    threshold {modelCard.threshold}
+                  </p>
+                  <p className="text-[11.5px] text-[#3c3c3c] border-t border-dashed border-[#c9c9c9] mt-3 pt-2">
+                    <b>Honest reading:</b> a perfect score on synthetic data mainly measures
+                    separability of the generated history, not field accuracy. The stronger evidence
+                    is the labelled-event run (<code>npm run eval:model</code>): 7/7 organizer-labelled
+                    events scored correctly, including three hard negatives (heat surge, billing batch,
+                    normal DMA). Calibration on real telemetry is future work — see docs/MODEL_CARD.md.
+                  </p>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="text-[12.5px] text-[#7a7a7a]">
+              Model artifact not loaded — R5 is running in heuristic fallback mode and marks itself
+              as a degraded role in the queue. Ranking continues.
+            </p>
+          )}
         </div>
       </div>
     </section>

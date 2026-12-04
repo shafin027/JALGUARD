@@ -1,0 +1,52 @@
+{
+  "version": "r5-logreg-v1",
+  "features": [
+    "nfUpliftPct",
+    "madZ",
+    "cusum",
+    "lossWideningPct",
+    "meteredUpliftPct"
+  ],
+  "means": [
+    3.874057,
+    1.467189,
+    2.290644,
+    79.228936,
+    0.385091
+  ],
+  "stds": [
+    7.921661,
+    3.206068,
+    3.831621,
+    161.980324,
+    2.582513
+  ],
+  "weights": [
+    2.150762,
+    1.39204,
+    0.946324,
+    2.116387,
+    -0.338965
+  ],
+  "bias": -1.790216,
+  "threshold": 0.5,
+  "trainedAt": "2026-12-04T09:27:18.080Z",
+  "dataset": {
+    "description": "Data_Pack generated 56-day history + original sample rows; positives = organizer physical_leak_onset tags + seeded synthetic onset augmentation (12-60% multiplicative night flow, 25% of clean days)",
+    "days": 409,
+    "positives": 118,
+    "negatives": 406,
+    "seed": 20261204
+  },
+  "testMetrics": {
+    "n": 105,
+    "accuracy": 1,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "tp": 24,
+    "fp": 0,
+    "tn": 81,
+    "fn": 0
+  }
+}
