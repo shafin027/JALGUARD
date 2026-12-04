@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "@fontsource/silkscreen/400.css";
+@import "@fontsource/silkscreen/700.css";
+@import "@fontsource/courier-prime/400.css";
+@import "@fontsource/courier-prime/700.css";
+@import "@fontsource/courier-prime/400-italic.css";
+
+:root {
+  --bg: #efefef;
+  --panel: #f7f7f7;
+  --ink: #111111;
+  --ink-soft: #3c3c3c;
+  --ink-mute: #7a7a7a;
+  --line: #c9c9c9;
+  --hard: 2px solid #111111;
+  --mono: "Courier Prime", "Courier New", monospace;
+  --pixel: "Silkscreen", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.55;
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+  background-size:
+    200% 100%,
+    200% 100%;
+  background-position:
+    33.3% 0,
+    66.6% 0;
+}
+
+.font-pixel {
+  font-family: var(--pixel);
+}
+
+.font-mono-body {
+  font-family: var(--mono);
+}
+
+.pixel-card {
+  background: var(--panel);
+  border: var(--hard);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.12);
+}
+
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #111111;
+  color: #f5f5f5;
+  border: var(--hard);
+  font-family: var(--mono);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.18);
+  transition:
+    transform 0.06s ease,
+    box-shadow 0.06s ease;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.2);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.pixel-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.08);
+}
+
+.pixel-btn-outline {
+  background: #ffffff;
+  color: #111111;
+}
+
+.hatch-bg {
+  background: repeating-linear-gradient(45deg, #f2f2f2 0 6px, #d8d8d8 6px 9px);
+}
+
+.dots-bg {
+  background-color: var(--panel);
+  background-image: radial-gradient(#c9c9c9 1px, transparent 1.4px);
+  background-size: 9px 9px;
+}
+
+.degraded-banner {
+  border: var(--hard);
+  background: repeating-linear-gradient(45deg, #e6e6e6 0 10px, #f2f2f2 10px 20px);
+}
+
+.stale-badge {
+  background: repeating-linear-gradient(45deg, #111111 0 4px, #777777 4px 8px);
+  color: #ffffff;
+  border: var(--hard);
+}
+
+.scanlines-overlay {
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 4px);
+  mix-blend-mode: multiply;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 9px;
+  height: 16px;
+  background: #111111;
+  vertical-align: -2px;
+  margin-left: 3px;
+  animation: cursor-blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-cursor {
+    animation: none;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": "v1.0.0",
+  "weights": {
+    "temporal": 0.35,
+    "hydraulic": 0.25,
+    "citizen": 0.15,
+    "impactSla": 0.25
+  },
+  "thresholds": {
+    "nightFlowUpliftPctWarning": 12,
+    "nightFlowUpliftPctHigh": 25,
+    "apparentLossSurgeRatio": 1.35,
+    "billingArtifactNegativeLossThreshold": -20,
+    "demandSurgeMeteredUpliftPct": 6,
+    "burstWindowMinutes": 60,
+    "burstUniqueThreshold": 4,
+    "dedupSimilarityThreshold": 0.5,
+    "dedupWindowMinutes": 45,
+    "staleConfidencePenalty": 0.23,
+    "offlineConfidencePenalty": 0.36,
+    "missingInflowConfidencePenalty": 0.15,
+    "conflictConfidenceCap": 0.45,
+    "reviewRequiredConfidenceThreshold": 0.55
+  },
+  "guardrails": {
+    "advisoryOnly": true,
+    "autoDispatch": false,
+    "forbiddenClaims": ["theft", "fraud", "illegal use proven", "confirmed leak"]
+  }
+}
