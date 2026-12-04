@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   evaluateConformance,
+  patternTypesIn,
   SCENARIO_ORDER,
   SCENARIO_TITLES,
   type ConformanceReport,
@@ -61,9 +62,11 @@ export function AccuracyPanel({ bundle, busy, onReplay }: AccuracyPanelProps) {
   const [holdout, setHoldout] = useState<HoldoutReport | null>(null);
   const [holdoutError, setHoldoutError] = useState<string | null>(null);
   const [holdoutBusy, setHoldoutBusy] = useState(false);
+  const seenPatternsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    setReport(evaluateConformance(bundle));
+    for (const p of patternTypesIn(bundle)) seenPatternsRef.current.add(p);
+    setReport(evaluateConformance(bundle, { sessionPatterns: seenPatternsRef.current }));
   }, [bundle]);
 
   const runSelfTest = useCallback(async () => {

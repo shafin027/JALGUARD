@@ -391,9 +391,12 @@ function scenarioChecks(scenario: ScenarioId, b: PlatformBundle): ConformanceChe
   }
 }
 
-export function evaluateConformance(bundle: PlatformBundle): ConformanceReport {
+export function evaluateConformance(
+  bundle: PlatformBundle,
+  options?: ConformanceOptions,
+): ConformanceReport {
   const activeScenario = bundle.systemState.activeScenario;
-  const checks: ConformanceCheck[] = [...generalChecks(bundle)];
+  const checks: ConformanceCheck[] = [...generalChecks(bundle, options)];
 
   for (const scenario of SCENARIO_ORDER) {
     if (scenario === activeScenario) {
