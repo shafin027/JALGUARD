@@ -5,18 +5,18 @@ Last verified: 2026-12-04, commit `a428347`+ (see git log).
 
 ## Required deliverables
 
-| # | Deliverable (§17) | Where | Status |
-|---|---|---|---|
-| 1 | Working application, end-to-end | `npm run dev` / deployed URL — live-verified 2026-12-04 | ✅ |
-| 2 | Setup & deployment instructions (deps, run, clean machine) | `README.md`, `docs/SETUP.md`, `Dockerfile`, `docker-compose.yml` | ✅ Setup documented; clean-clone check below |
-| 3 | Architecture diagram: ingest → roles → fusion → app → monitoring | `docs/ARCHITECTURE.md` (Mermaid, renders on GitHub) | ✅ |
-| 4 | Evidence for ≥3 intelligence roles + validation approach | `docs/ROLE_VALIDATION_EVIDENCE.md`, `docs/MODEL_CARD.md`, `docs/offline_validation_results.json`, Accuracy panel | ✅ 5 roles documented with captured outputs |
-| 5 | Operator UI: queue and/or map, cases, explanations | `/` console: queue w/ factors + R1–R5 trace, case workflow, SVG map, Bangla alert | ✅ |
-| 6 | Data note + responsible-design note | `docs/DATA_NOTE.md`, `docs/RESPONSIBLE_DESIGN.md` | ✅ |
-| 7 | Observability evidence (metrics/logs/screenshots) | `docs/OBSERVABILITY_EVIDENCE.md` (captured health/metrics/logs) | ✅ |
-| 8 | Resilience demonstration | Kill-switch → fallback ranker + review_required; `tests/integration/scenarios.test.ts`; demo script §7 | ✅ |
-| 9 | Load-test method + results | `docs/LOAD_TEST.md` — k6 before/after (p95 424→22 ms), n=7,765, 0% errors | ✅ |
-| 10 | Live demonstration ready (B and C rehearsed) | `docs/DEMO_SCRIPT.md` — both scenarios step-by-step | ✅ |
+| #   | Deliverable (§17)                                                | Where                                                                                                            | Status                                       |
+| --- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| 1   | Working application, end-to-end                                  | `npm run dev` / deployed URL — live-verified 2026-12-04                                                          | ✅                                           |
+| 2   | Setup & deployment instructions (deps, run, clean machine)       | `README.md`, `docs/SETUP.md`, `Dockerfile`, `docker-compose.yml`                                                 | ✅ Setup documented; clean-clone check below |
+| 3   | Architecture diagram: ingest → roles → fusion → app → monitoring | `docs/ARCHITECTURE.md` (Mermaid, renders on GitHub)                                                              | ✅                                           |
+| 4   | Evidence for ≥3 intelligence roles + validation approach         | `docs/ROLE_VALIDATION_EVIDENCE.md`, `docs/MODEL_CARD.md`, `docs/offline_validation_results.json`, Accuracy panel | ✅ 5 roles documented with captured outputs  |
+| 5   | Operator UI: queue and/or map, cases, explanations               | `/` console: queue w/ factors + R1–R5 trace, case workflow, SVG map, Bangla alert                                | ✅                                           |
+| 6   | Data note + responsible-design note                              | `docs/DATA_NOTE.md`, `docs/RESPONSIBLE_DESIGN.md`                                                                | ✅                                           |
+| 7   | Observability evidence (metrics/logs/screenshots)                | `docs/OBSERVABILITY_EVIDENCE.md` (captured health/metrics/logs)                                                  | ✅                                           |
+| 8   | Resilience demonstration                                         | Kill-switch → fallback ranker + review_required; `tests/integration/scenarios.test.ts`; demo script §7           | ✅                                           |
+| 9   | Load-test method + results                                       | `docs/LOAD_TEST.md` — k6 before/after (p95 424→22 ms), n=7,765, 0% errors                                        | ✅                                           |
+| 10  | Live demonstration ready (B and C rehearsed)                     | `docs/DEMO_SCRIPT.md` — both scenarios step-by-step                                                              | ✅                                           |
 
 Recommended extras: automated ingest tests ✅ (`tests/unit/ingest.test.ts`) · model/policy version
 in API (`/api/health`, `policyVersion`, `/api/model`) ✅ · case audit trail ✅.
@@ -37,7 +37,7 @@ in API (`/api/health`, `policyVersion`, `/api/model`) ✅ · case audit trail �
 ☑ Safe language (guardrail test: no accusation strings in scenarios or UI)
 ☑ Resilience and load evidence ready
 ☑ Deploy on a clean machine — local clone check: see §Clean-clone below; **Vercel deploy is the one
-  step that requires your account** (`vercel link && vercel --prod`).
+step that requires your account** (`vercel link && vercel --prod`).
 
 ## Known limitations (state them before judges ask)
 
@@ -66,4 +66,3 @@ For the full Supabase-backed mode, follow `docs/SETUP.md`.
 Remaining before submission: **deploy to Vercel** (`vercel link && vercel --prod` with the four env
 vars in `docs/SETUP.md`) and paste the deployed URL into the submission form. That step needs the
 team's Vercel account; everything else in this checklist is verified.
-

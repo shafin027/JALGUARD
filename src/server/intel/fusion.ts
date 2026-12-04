@@ -125,9 +125,7 @@ export function fuseDmaIntelligence(params: {
   if (ml && isPhysicalLeak && !isBillingArtifact && !hasBurstConflict) {
     const delta = (ml.probability - 0.5) * 0.16;
     confidence = Number(Math.max(0.15, Math.min(0.79, confidence + delta)).toFixed(2));
-    score = Number(
-      Math.max(0, Math.min(1, score + (ml.probability - 0.5) * 0.1)).toFixed(4),
-    );
+    score = Number(Math.max(0, Math.min(1, score + (ml.probability - 0.5) * 0.1)).toFixed(4));
     evidence.unshift(
       `R5 ML P(leak onset)=${ml.probability.toFixed(2)} · ${ml.modelVersion ?? "heuristic fallback"}`,
     );

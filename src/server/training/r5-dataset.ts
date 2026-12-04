@@ -1,9 +1,5 @@
 import type { DmaMetricRecord, InferenceMetricInput } from "@/lib/types";
-import {
-  extractRiskFeatures,
-  toFeatureArray,
-  type RiskFeatureVector,
-} from "../intel/r5-features";
+import { extractRiskFeatures, toFeatureArray, type RiskFeatureVector } from "../intel/r5-features";
 import { buildBaselineBundle } from "../replay/scenarios";
 
 /**

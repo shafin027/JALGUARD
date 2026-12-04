@@ -9,23 +9,23 @@ Model: `r5-logreg-v1` · dataset: 524 samples
 
 ## 1. Five-fold cross-validation (model)
 
-| metric | mean ± std |
-|---|---|
-| accuracy | 0.9924 ± 0.0071 |
+| metric    | mean ± std      |
+| --------- | --------------- |
+| accuracy  | 0.9924 ± 0.0071 |
 | precision | 0.9923 ± 0.0154 |
-| recall | 0.9721 ± 0.0359 |
-| F1 | 0.9816 ± 0.0172 |
-| AUC | 0.9997 ± 0.0006 |
-| Brier | 0.0043 ± 0.0032 |
+| recall    | 0.9721 ± 0.0359 |
+| F1        | 0.9816 ± 0.0172 |
+| AUC       | 0.9997 ± 0.0006 |
+| Brier     | 0.0043 ± 0.0032 |
 
 ## 2. Over/underfitting
 
-| check | result |
-|---|---|
-| train accuracy | 0.9962 ± 0.0012 |
-| train–test gap | 0.0038 |
-| overfitting | no evidence (gap ≤ 0.10) |
-| underfitting | no evidence (training accuracy ≥ 0.85) |
+| check          | result                                 |
+| -------------- | -------------------------------------- |
+| train accuracy | 0.9962 ± 0.0012                        |
+| train–test gap | 0.0038                                 |
+| overfitting    | no evidence (gap ≤ 0.10)               |
+| underfitting   | no evidence (training accuracy ≥ 0.85) |
 
 ## 3. Leave-one-DMA-out (unseen district)
 
@@ -43,36 +43,36 @@ relative features (uplift vs own baseline) generalise across districts by design
 
 ## 4. Learning curve
 
-| train fraction | n | train acc | test acc |
-|---|---|---|---|
-| 0.25 | 104 | 1 | 0.9905 |
-| 0.5 | 209 | 0.9952 | 0.9905 |
-| 0.75 | 314 | 0.9968 | 0.9905 |
-| 1 | 419 | 0.9976 | 0.9905 |
+| train fraction | n   | train acc | test acc |
+| -------------- | --- | --------- | -------- |
+| 0.25           | 104 | 1         | 0.9905   |
+| 0.5            | 209 | 0.9952    | 0.9905   |
+| 0.75           | 314 | 0.9968    | 0.9905   |
+| 1              | 419 | 0.9976    | 0.9905   |
 
 A flat test curve at higher fractions indicates the model is **not data-starved**; a large
 train/test gap would indicate overfitting.
 
 ## 5. Calibration (out-of-fold)
 
-| probability bin | n | mean predicted | observed positive rate |
-|---|---|---|---|
-| 0.00–0.20 | 405 | 0.009 | 0 |
-| 0.20–0.40 | 0 | 0 | 0 |
-| 0.40–0.60 | 3 | 0.466 | 1 |
-| 0.60–0.80 | 3 | 0.724 | 1 |
-| 0.80–1.00 | 113 | 0.989 | 0.991 |
+| probability bin | n   | mean predicted | observed positive rate |
+| --------------- | --- | -------------- | ---------------------- |
+| 0.00–0.20       | 405 | 0.009          | 0                      |
+| 0.20–0.40       | 0   | 0              | 0                      |
+| 0.40–0.60       | 3   | 0.466          | 1                      |
+| 0.60–0.80       | 3   | 0.724          | 1                      |
+| 0.80–1.00       | 113 | 0.989          | 0.991                  |
 
 Probabilities saturate on separable synthetic data (documented in `docs/MODEL_CARD.md`); they are
 used as **evidence scores**, and fusion bounds their influence to ±0.08 confidence, capped ≤0.79.
 
 ## 6. Baseline comparison (same folds)
 
-| predictor | accuracy |
-|---|---|
-| **model (CV mean)** | **0.9924** |
+| predictor                         | accuracy        |
+| --------------------------------- | --------------- |
+| **model (CV mean)**               | **0.9924**      |
 | rule: madZ ≥ 4 OR NF uplift ≥ 12% | 0.9637 ± 0.0141 |
-| always-negative | 0.7748 |
+| always-negative                   | 0.7748          |
 
 The honest reading: on synthetic data the rule is already strong; the model matches it while
 providing calibrated direction (higher probability → stronger); its real value must be proven on

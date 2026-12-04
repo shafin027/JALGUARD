@@ -49,11 +49,7 @@ export function trainLogistic(
   return { weights, bias };
 }
 
-export function predictProbability(
-  x: number[],
-  weights: number[],
-  bias: number,
-): number {
+export function predictProbability(x: number[], weights: number[], bias: number): number {
   let logit = bias;
   for (let j = 0; j < R5_FEATURE_NAMES.length; j += 1) logit += (weights[j] ?? 0) * (x[j] ?? 0);
   return sigmoid(logit);
@@ -74,11 +70,7 @@ export function standardizeParams(trainX: number[][]): { means: number[]; stds: 
   return { means, stds };
 }
 
-export function normalizeVector(
-  x: number[],
-  means: number[],
-  stds: number[],
-): number[] {
+export function normalizeVector(x: number[], means: number[], stds: number[]): number[] {
   return x.map((v, j) => (v - (means[j] ?? 0)) / (stds[j] ?? 1));
 }
 
@@ -99,7 +91,10 @@ export interface BinaryMetrics {
 export function computeMetrics(
   predictions: Array<{ probability: number; label: 0 | 1 }>,
 ): BinaryMetrics {
-  let tp = 0, fp = 0, tn = 0, fn = 0;
+  let tp = 0,
+    fp = 0,
+    tn = 0,
+    fn = 0;
   let brierSum = 0;
   for (const p of predictions) {
     const predicted = p.probability >= 0.5 ? 1 : 0;
@@ -135,7 +130,10 @@ export function computeMetrics(
     precision: round(precision),
     recall: round(recall),
     f1: round(f1),
-    tp, fp, tn, fn,
+    tp,
+    fp,
+    tn,
+    fn,
     auc: round(auc),
     brier: round(brierSum / Math.max(1, predictions.length)),
   };

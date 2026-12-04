@@ -387,7 +387,8 @@ export function AccuracyPanel({ bundle, busy, onReplay }: AccuracyPanelProps) {
                   <p className="text-[12px] text-[#3c3c3c] mb-2">
                     Logistic regression trained in TypeScript on the generated 56-day history +
                     seeded onset augmentation. Scores the temporal signature only; hydraulic and
-                    citizen rules stay rule-owned. Influence is <b>bounded</b>: {modelCard.influence}.
+                    citizen rules stay rule-owned. Influence is <b>bounded</b>:{" "}
+                    {modelCard.influence}.
                   </p>
                   <table className="w-full border-collapse text-[12px]">
                     <thead>
@@ -421,9 +422,11 @@ export function AccuracyPanel({ bundle, busy, onReplay }: AccuracyPanelProps) {
                       ["recall", modelCard.testMetrics.recall],
                       ["f1", modelCard.testMetrics.f1],
                     ].map(([label, value]) => (
-                      <span key={String(label)} className="border border-[#111] bg-white px-2 py-1 text-[11.5px]">
-                        <b>{String(label)}</b>{" "}
-                        {typeof value === "number" ? value.toFixed(3) : "—"}
+                      <span
+                        key={String(label)}
+                        className="border border-[#111] bg-white px-2 py-1 text-[11.5px]"
+                      >
+                        <b>{String(label)}</b> {typeof value === "number" ? value.toFixed(3) : "—"}
                       </span>
                     ))}
                     <span className="border border-[#111] bg-white px-2 py-1 text-[11.5px]">
@@ -432,15 +435,16 @@ export function AccuracyPanel({ bundle, busy, onReplay }: AccuracyPanelProps) {
                   </div>
                   <p className="text-[11.5px] text-[#7a7a7a]">
                     Synthetic held-out split · trained {modelCard.trainedAt.slice(0, 19)}Z ·{" "}
-                    {modelCard.dataset.positives ?? "?"} pos / {modelCard.dataset.negatives ?? "?"} neg ·{" "}
-                    threshold {modelCard.threshold}
+                    {modelCard.dataset.positives ?? "?"} pos / {modelCard.dataset.negatives ?? "?"}{" "}
+                    neg · threshold {modelCard.threshold}
                   </p>
                   <p className="text-[11.5px] text-[#3c3c3c] border-t border-dashed border-[#c9c9c9] mt-3 pt-2">
                     <b>Honest reading:</b> a perfect score on synthetic data mainly measures
                     separability of the generated history, not field accuracy. The stronger evidence
-                    is the labelled-event run (<code>npm run eval:model</code>): 7/7 organizer-labelled
-                    events scored correctly, including three hard negatives (heat surge, billing batch,
-                    normal DMA). Calibration on real telemetry is future work — see docs/MODEL_CARD.md.
+                    is the labelled-event run (<code>npm run eval:model</code>): 7/7
+                    organizer-labelled events scored correctly, including three hard negatives (heat
+                    surge, billing batch, normal DMA). Calibration on real telemetry is future work
+                    — see docs/MODEL_CARD.md.
                   </p>
                 </div>
               </div>

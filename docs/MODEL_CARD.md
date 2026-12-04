@@ -14,13 +14,13 @@ reproducible with `npm run train` (800 full-batch epochs, L2 = 1e-3, seeded spli
 
 It is **R5 of the fusion ensemble**, not a replacement for the rule roles:
 
-| Role | Owns |
-|---|---|
-| R1 Temporal / NRW Sentinel | baseline, MAD z, CUSUM, artifact/demand classification rules |
-| R2 Hydraulic / Stress | pressure events, feed status, WO/SLA |
-| R3 Citizen NLP | BN/EN/Banglish dedup, gazetteer, burst |
-| R4 Impact Ranker | constrained prioritisation |
-| **R5 (this model)** | **P(leak onset) from the temporal signature — a learned second opinion on R1** |
+| Role                       | Owns                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| R1 Temporal / NRW Sentinel | baseline, MAD z, CUSUM, artifact/demand classification rules                   |
+| R2 Hydraulic / Stress      | pressure events, feed status, WO/SLA                                           |
+| R3 Citizen NLP             | BN/EN/Banglish dedup, gazetteer, burst                                         |
+| R4 Impact Ranker           | constrained prioritisation                                                     |
+| **R5 (this model)**        | **P(leak onset) from the temporal signature — a learned second opinion on R1** |
 
 ### Features (5)
 
@@ -49,30 +49,30 @@ so a perfect score measures **pipeline correctness and separability**, not field
 `npm run eval:model` scores every organizer-labelled event in the Data_Pack through the
 **deployed inference path** (R1 assessment → feature mapping → model):
 
-| Event | Expectation | P(leak) | Result |
-|---|---|---|---|
-| GUL-014 12-01 (tag `physical_leak_onset`) | leak | 1.000 | PASS |
-| MDP-007 11-30 (tag `physical_leak_onset`) | leak | 1.000 | PASS |
-| BRD-005 holdout (+67%) | leak | 1.000 | PASS |
-| MDP-007 11-29 (tag `heat_demand_surge`) | no leak | 0.005 | PASS |
-| DHN-003 11-30 (tag `billing_batch_artifact`) | no leak | 0.000 | PASS |
-| JTR-002 scenario-A overlay (billing) | no leak | 0.007 | PASS |
-| UTT-011 holdout (−0.9%) | no leak | 0.004 | PASS |
+| Event                                        | Expectation | P(leak) | Result |
+| -------------------------------------------- | ----------- | ------- | ------ |
+| GUL-014 12-01 (tag `physical_leak_onset`)    | leak        | 1.000   | PASS   |
+| MDP-007 11-30 (tag `physical_leak_onset`)    | leak        | 1.000   | PASS   |
+| BRD-005 holdout (+67%)                       | leak        | 1.000   | PASS   |
+| MDP-007 11-29 (tag `heat_demand_surge`)      | no leak     | 0.005   | PASS   |
+| DHN-003 11-30 (tag `billing_batch_artifact`) | no leak     | 0.000   | PASS   |
+| JTR-002 scenario-A overlay (billing)         | no leak     | 0.007   | PASS   |
+| UTT-011 holdout (−0.9%)                      | no leak     | 0.004   | PASS   |
 
 **7/7.** n is tiny (one Data_Pack) — this is correctness evidence, not an accuracy estimate.
 
 ## 3b. Cross-validated evaluation (`npm run eval:ml`)
 
-| Check | Result |
-|---|---|
-| 5-fold CV accuracy | **0.9924 ± 0.0071** |
-| Precision / Recall | 0.9923 / 0.9721 |
-| AUC / Brier | 0.9997 / 0.0043 |
-| Train accuracy | 0.9962 → gap 0.0038 → **no overfitting evidence** |
-| Underfitting | none (train accuracy ≥ 0.85) |
-| Leave-one-DMA-out | **0.9927 ± 0.0145** (generalises to unseen districts) |
-| Rule baseline (`madZ ≥ 4` or NF uplift ≥ 12%) | 0.9637 |
-| Always-negative base rate | 0.7748 |
+| Check                                         | Result                                                |
+| --------------------------------------------- | ----------------------------------------------------- |
+| 5-fold CV accuracy                            | **0.9924 ± 0.0071**                                   |
+| Precision / Recall                            | 0.9923 / 0.9721                                       |
+| AUC / Brier                                   | 0.9997 / 0.0043                                       |
+| Train accuracy                                | 0.9962 → gap 0.0038 → **no overfitting evidence**     |
+| Underfitting                                  | none (train accuracy ≥ 0.85)                          |
+| Leave-one-DMA-out                             | **0.9927 ± 0.0145** (generalises to unseen districts) |
+| Rule baseline (`madZ ≥ 4` or NF uplift ≥ 12%) | 0.9637                                                |
+| Always-negative base rate                     | 0.7748                                                |
 
 Full report: `docs/ML_EVALUATION.md` + `docs/ml_evaluation_results.json` (learning curve,
 calibration bins, per-DMA results). This audit answers the over/underfitting question with

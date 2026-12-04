@@ -27,8 +27,13 @@ Captured from the running production build on 2026-12-04. Reproduce with the com
     "diagnostic": "Supabase REST API connected and JalGuard tables verified."
   },
   "counts": {
-    "dmas": 8, "metrics": 465, "generatedMetrics": 448,
-    "reports": 5, "workOrders": 4, "cases": 3, "ingestRejects": 6
+    "dmas": 8,
+    "metrics": 465,
+    "generatedMetrics": 448,
+    "reports": 5,
+    "workOrders": 4,
+    "cases": 3,
+    "ingestRejects": 6
   },
   "checkedAt": "2026-12-04T07:03:13.030Z"
 }

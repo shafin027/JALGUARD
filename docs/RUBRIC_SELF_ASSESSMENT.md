@@ -6,17 +6,18 @@ once Vercel is live and the URL is submitted.
 
 ## Summary
 
-| Dimension | Weight | Before deploy | After deploy | Evidence |
-|---|---:|---:|---:|---|
-| Intelligence & fusion | 25 | **24** | 24 | 5 roles (R1–R5) + fusion policy; conformance matrix; trace visible per row |
-| Operator app & case workflow | 20 | **19** | 19 | Queue + factors/trace, case workflow + audit + JSON export, topology + live OSM map, Bangla alert |
-| Data ingest & scenarios | 15 | **15** | 15 | 6/6 invalid rejected + logged; quirks handled; 56-day labelled history; A–E verified through UI |
-| Resilience & safe behavior | 15 | **15** | 15 | Per-DMA degraded mode, kill-switch fallback, review_required gating, wording guardrail tests, no auto-dispatch |
-| Deployment, observability, load | 15 | **12** | **14** | health/metrics/log evidence + k6 (p95 22 ms, 0% errors); Docker authored but unexecuted (−1); Vercel not yet live (−2 now) |
-| Documentation & problem understanding | 10 | **10** | 10 | All §17 items + demo script + submission checklist + real-world/ML docs |
-| **Total** | **100** | **95** | **97** |
+| Dimension                             |  Weight | Before deploy | After deploy | Evidence                                                                                                                   |
+| ------------------------------------- | ------: | ------------: | -----------: | -------------------------------------------------------------------------------------------------------------------------- |
+| Intelligence & fusion                 |      25 |        **24** |           24 | 5 roles (R1–R5) + fusion policy; conformance matrix; trace visible per row                                                 |
+| Operator app & case workflow          |      20 |        **19** |           19 | Queue + factors/trace, case workflow + audit + JSON export, topology + live OSM map, Bangla alert                          |
+| Data ingest & scenarios               |      15 |        **15** |           15 | 6/6 invalid rejected + logged; quirks handled; 56-day labelled history; A–E verified through UI                            |
+| Resilience & safe behavior            |      15 |        **15** |           15 | Per-DMA degraded mode, kill-switch fallback, review_required gating, wording guardrail tests, no auto-dispatch             |
+| Deployment, observability, load       |      15 |        **12** |       **14** | health/metrics/log evidence + k6 (p95 22 ms, 0% errors); Docker authored but unexecuted (−1); Vercel not yet live (−2 now) |
+| Documentation & problem understanding |      10 |        **10** |           10 | All §17 items + demo script + submission checklist + real-world/ML docs                                                    |
+| **Total**                             | **100** |        **95** |       **97** |
 
 Why not 100:
+
 1. Docker compose path is authored but never executed on this machine (no Docker installed) — one
    point held back until a first `docker compose up --build` is recorded.
 2. Vercel deployment itself is the team's remaining step; the deploy/observability row is already
@@ -28,6 +29,7 @@ Why not 100:
 ## Dimension detail
 
 ### Intelligence & fusion — 24/25
+
 - Four rule roles + one trained model (R5), each with visible per-row contribution and summary.
 - Fusion: agreement ↑, conflict → verification-first (`review_required`), artifact/heat/burst
   branches rule-owned, stale/offline penalties, rank freeze with timestamp, kill-switch fallback.
@@ -37,6 +39,7 @@ Why not 100:
   (documented, not hidden).
 
 ### Operator app & case workflow — 19/20
+
 - Ranked queue with EV/IM/SLA/CR cells, evidence chips, confidence tier + caveat.
 - Case workflow: assign → acknowledge → escalate/close, owner preserved, immutable audit, JSON export.
 - Map: offline SVG topology (2 polygons/6 centroids/5 sites) **and live OpenStreetMap toggle** (tiles verified).
@@ -44,12 +47,14 @@ Why not 100:
 - Deduct 1: auth is intentionally simplified (allowed by the statement) — judges may still prefer real roles.
 
 ### Data ingest & scenarios — 15/15
+
 - `invalid_ingest.csv`: 6/6 rejected with field+reason, visible in UI.
 - Quirks: `"null"` assignee, flags split, language-label distrust, Mirpur ambiguity, partial records.
 - 448 generated rows labelled; originals untouched; `ground_truth_tag` isolated at type level + tested.
 - Scenarios A–E replayed through the UI with expected labels (verified in the button audit).
 
 ### Resilience & safe behavior — 15/15
+
 - Scenario C: stale rank freeze at 14:32Z, offline role gap, live DMA unaffected.
 - Kill-switch → deterministic fallback + `FALLBACK` badges; DB-outage simulation works.
 - `review_required` on every low-confidence row (live conformance check G4).
@@ -57,6 +62,7 @@ Why not 100:
 - No billing/service/valve automation anywhere; every dispatch is human-initiated.
 
 ### Deployment, observability, load — 12/15 (→14 after deploy)
+
 - `/api/health` (dependencies + counts), `/api/metrics` (Prometheus), structured pino events captured.
 - k6: 7,765 requests, p95 **22 ms**, 0% errors (before/after fix in `docs/LOAD_TEST.md`).
 - Clean-clone run works with zero config (degraded-memory mode).
@@ -65,6 +71,7 @@ Why not 100:
   read paths are cached and fast.
 
 ### Documentation & problem understanding — 10/10
+
 - Every §17 deliverable mapped in `docs/SUBMISSION_CHECKLIST.md`.
 - `docs/DEMO_SCRIPT.md`, `ROLE_VALIDATION_EVIDENCE.md`, `OBSERVABILITY_EVIDENCE.md`, `MODEL_CARD.md`,
   `ML_EVALUATION.md`, `REAL_WORLD.md`, `DATA_NOTE.md`, `RESPONSIBLE_DESIGN.md`, `ARCHITECTURE.md`.

@@ -18,7 +18,7 @@ Point at the header: `INGEST LIVE · 8 DMAs · SUPABASE REST` and nav: Queue · 
 ## 1. Baseline queue (60 s)
 
 - Rank #1 **DMA-GUL-014** — open the row.
-  - Patterns: *Night-flow uplift + report cluster*.
+  - Patterns: _Night-flow uplift + report cluster_.
   - Evidence chips: `+18.1% NF`, `loss 35→72`, `3 reports (2 unique)`, `WO-8831 open 13d`, `clinic 147 m`.
   - Factor cells EV/IM/SLA/CR **and** the R1–R5 trace: MAD **z 9.43**, CUSUM **15.07**, R5 **P=1.00**.
   - Confidence **0.79 MED** — say why: "suspected loss, needs verification — we cap this below HIGH
@@ -26,7 +26,7 @@ Point at the header: `INGEST LIVE · 8 DMAs · SUPABASE REST` and nav: Queue · 
 - Note `DMA-JTR-002` and `DMA-DHN-003`: `within_baseline` at 0.90 HIGH — "HIGH here means HIGH
   confidence that the DMA is **normal**, not high leak confidence."
 
-## 2. Scenario B — report flood (90 s)  ← judge may pick this
+## 2. Scenario B — report flood (90 s) ← judge may pick this
 
 Click **Replay B** (Queue section) or `npm run replay B`.
 
@@ -35,6 +35,7 @@ Click **Replay B** (Queue section) or `npm run replay B`.
 > In local degraded-memory mode (`npm start` without env), replays are instant.
 
 Expected:
+
 - `DMA-DHN-003` jumps up the queue as **Report flood — verification-first**.
 - Badge `review_required`, confidence **0.41**.
 - Evidence: `10 raw → 6 unique`, gazetteer-resolved reports, **SCADA flat**.
@@ -42,11 +43,12 @@ Expected:
   the crowd nor trust it — dedup, resolve the landmarks, and send a verification step, not an
   excavator."
 
-## 3. Scenario C — stale pressure (90 s)  ← or this
+## 3. Scenario C — stale pressure (90 s) ← or this
 
 Click **Replay C**.
 
 Expected:
+
 - Banner: `GLOBAL INGEST: DEGRADED`.
 - `DMA-GUL-014`: feed **stale**, **rank frozen at 14:32Z**, confidence 0.56, caveat visible.
 - `DMA-MDP-007`: feed **offline**, **role gap surfaced**, `review_required`.
@@ -57,10 +59,11 @@ Expected:
 ## 4. Case workflow + audit (60 s)
 
 Case section → `CASE-2025-1201-GUL-014`:
+
 1. **Assign crew** → CREW-N1 (2-job acoustic cap, only available night crew).
 2. **Acknowledge** → SLA clock running.
 3. **Escalate** or **Close** (resolution code) — each appends an audit line with UTC timestamp.
-Say: "No auto-dispatch exists. Every transition is human, attributed, and auditable."
+   Say: "No auto-dispatch exists. Every transition is human, attributed, and auditable."
 
 ## 5. Quarantine (30 s)
 
@@ -70,6 +73,7 @@ field and reason. Say: "Bad data is rejected and logged, not silently cleaned."
 ## 6. Accuracy & model card (60 s)
 
 Accuracy section:
+
 - Conformance matrix: `7/7 ACTIVE CHECKS PASS` (checks go ACTIVE as scenarios replay).
 - Holdout: **2/2** — BRD-005 +67% flagged, UTT-011 control clean.
 - Model card: `r5-logreg-v1`, weights, synthetic test metrics, **honest** caveat, and the
@@ -80,10 +84,11 @@ Accuracy section:
 ## 7. Resilience (45 s)
 
 Queue section → **Model kill-switch** ON:
+
 - Every row flips to fallback ranker + `review_required` + `FALLBACK` badge.
-Toggle OFF → normal ranking returns.
-Say: "If the intelligence service dies, the platform degrades to a deterministic SLA ranker and
-tells the operator. It never keeps pretending."
+  Toggle OFF → normal ranking returns.
+  Say: "If the intelligence service dies, the platform degrades to a deterministic SLA ranker and
+  tells the operator. It never keeps pretending."
 
 ## 8. Map + observability (30 s)
 

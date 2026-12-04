@@ -79,13 +79,11 @@ export function extractRiskFeatures(
     80,
   );
 
-  const losses = window
-    .map(apparentLoss)
-    .filter((value): value is number => value !== null);
+  const losses = window.map(apparentLoss).filter((value): value is number => value !== null);
   const medLoss = medianOf(losses);
   const latestLoss = apparentLoss(latest);
   const lossWideningPct =
-    latestLoss !== null && medLoss > 1 ? clamp(((latestLoss / medLoss) - 1) * 100, -150, 500) : 0;
+    latestLoss !== null && medLoss > 1 ? clamp((latestLoss / medLoss - 1) * 100, -150, 500) : 0;
 
   const medMetered = medianOf(window.map((m) => m.meteredConsumptionKl));
   const meteredUpliftPct = clamp(

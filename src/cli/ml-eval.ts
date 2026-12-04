@@ -154,10 +154,18 @@ function main(): void {
   // 3) Learning curve on the fold-0 split.
   const fold0Test = samples.filter((_, index) => index % FOLDS === 0);
   const fold0TrainAll = samples.filter((_, index) => index % FOLDS !== 0);
-  const learningCurve: Array<{ fraction: number; trainN: number; trainAccuracy: number; testAccuracy: number }> = [];
+  const learningCurve: Array<{
+    fraction: number;
+    trainN: number;
+    trainAccuracy: number;
+    testAccuracy: number;
+  }> = [];
   for (const fraction of [0.25, 0.5, 0.75, 1]) {
     const shuffledTrain = shuffleWithSeed(fold0TrainAll, 4242);
-    const subset = shuffledTrain.slice(0, Math.max(10, Math.floor(shuffledTrain.length * fraction)));
+    const subset = shuffledTrain.slice(
+      0,
+      Math.max(10, Math.floor(shuffledTrain.length * fraction)),
+    );
     const model = normalizeAndTrain(subset);
     const tr = computeMetrics(
       subset.map((s) => ({
@@ -184,12 +192,8 @@ function main(): void {
   const calibration = bins.slice(0, -1).map((lower, i) => {
     const upper = bins[i + 1] ?? 1;
     const inBin = oofPredictions.filter((p) => p.probability >= lower && p.probability < upper);
-    const avgP = inBin.length
-      ? inBin.reduce((acc, p) => acc + p.probability, 0) / inBin.length
-      : 0;
-    const observed = inBin.length
-      ? inBin.reduce((acc, p) => acc + p.label, 0) / inBin.length
-      : 0;
+    const avgP = inBin.length ? inBin.reduce((acc, p) => acc + p.probability, 0) / inBin.length : 0;
+    const observed = inBin.length ? inBin.reduce((acc, p) => acc + p.label, 0) / inBin.length : 0;
     return {
       range: `${lower.toFixed(2)}–${Math.min(1, upper).toFixed(2)}`,
       count: inBin.length,
@@ -220,7 +224,9 @@ function main(): void {
   const verdict = {
     overfitting: gap > 0.1 ? "possible (train-test gap > 0.10)" : "no evidence (gap ≤ 0.10)",
     underfitting:
-      trainAcc.mean < 0.85 ? "possible (training accuracy < 0.85)" : "no evidence (training accuracy ≥ 0.85)",
+      trainAcc.mean < 0.85
+        ? "possible (training accuracy < 0.85)"
+        : "no evidence (training accuracy ≥ 0.85)",
     trainTestGap: gap,
     trainAccuracy: trainAcc,
   };
@@ -350,9 +356,15 @@ npm run eval:model # 7/7 organizer-labelled events through the inference path
   fs.writeFileSync(path.resolve(process.cwd(), "docs/ML_EVALUATION.md"), md, "utf8");
 
   console.log("R5 ML evaluation complete");
-  console.log(`  dataset: ${report.dataset.samples} samples (${report.dataset.positives} pos / ${report.dataset.negatives} neg)`);
-  console.log(`  CV: acc=${cv.accuracy.mean}±${cv.accuracy.std} prec=${cv.precision.mean} rec=${cv.recall.mean} auc=${cv.auc.mean} brier=${cv.brier.mean}`);
-  console.log(`  train acc=${verdict.trainAccuracy.mean} · gap=${gap} · overfit=${verdict.overfitting} · underfit=${verdict.underfitting}`);
+  console.log(
+    `  dataset: ${report.dataset.samples} samples (${report.dataset.positives} pos / ${report.dataset.negatives} neg)`,
+  );
+  console.log(
+    `  CV: acc=${cv.accuracy.mean}±${cv.accuracy.std} prec=${cv.precision.mean} rec=${cv.recall.mean} auc=${cv.auc.mean} brier=${cv.brier.mean}`,
+  );
+  console.log(
+    `  train acc=${verdict.trainAccuracy.mean} · gap=${gap} · overfit=${verdict.overfitting} · underfit=${verdict.underfitting}`,
+  );
   console.log(`  LODO acc=${lodoAccuracy.mean}±${lodoAccuracy.std}`);
   console.log(`  rule acc=${rule.accuracy.mean} · always-negative=${alwaysNegative}`);
   console.log("  wrote docs/ML_EVALUATION.md + docs/ml_evaluation_results.json");

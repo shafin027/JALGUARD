@@ -1,10 +1,6 @@
 import modelJson from "@/lib/risk-model.json";
 import type { TemporalAssessment } from "./r1-temporal";
-import {
-  R5_FEATURE_NAMES,
-  toFeatureArray,
-  type RiskFeatureVector,
-} from "./r5-features";
+import { R5_FEATURE_NAMES, toFeatureArray, type RiskFeatureVector } from "./r5-features";
 import type { RoleContribution } from "@/lib/types";
 
 /**
@@ -131,9 +127,12 @@ export function scoreRisk(
   const ranked = [...contributions].sort(
     (a, b) => Math.abs(b.logitContribution) - Math.abs(a.logitContribution),
   );
-  const signals = ranked.slice(0, 2).map(
-    (c) => `${c.feature} ${c.value} → ${c.logitContribution >= 0 ? "+" : ""}${c.logitContribution} logit`,
-  );
+  const signals = ranked
+    .slice(0, 2)
+    .map(
+      (c) =>
+        `${c.feature} ${c.value} → ${c.logitContribution >= 0 ? "+" : ""}${c.logitContribution} logit`,
+    );
 
   return {
     modelVersion: model.version,
@@ -157,7 +156,7 @@ export function featuresFromTemporal(temporal: TemporalAssessment): RiskFeatureV
   const lossLatest = temporal.latestApparentLoss;
   const lossWideningPct =
     lossBase !== null && lossLatest !== null && Math.abs(lossBase) > 1
-      ? Math.max(-150, Math.min(500, ((lossLatest / lossBase) - 1) * 100))
+      ? Math.max(-150, Math.min(500, (lossLatest / lossBase - 1) * 100))
       : 0;
 
   return {

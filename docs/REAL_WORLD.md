@@ -12,10 +12,10 @@ is understood, explicit and planned — not hidden behind demo numbers.
 NRW is not one number. The IWA water balance splits system input into authorised consumption
 (billed + unbilled) and losses, and losses into **real** and **apparent**:
 
-| Loss type | What it is | Typical causes | What reduces it |
-|---|---|---|---|
-| **Real (physical)** | Water physically leaves the pipes before reaching a customer | Bursts, background leakage, service-connection leaks, reservoir leakage/overflow | Pressure management, active leakage control, speed & quality of repairs, asset renewal |
-| **Apparent (commercial)** | Water is delivered but not billed | Meter under-registration, systematic data-handling errors, unauthorised consumption | Meter testing/replacement, billing validation, revenue protection |
+| Loss type                 | What it is                                                   | Typical causes                                                                      | What reduces it                                                                        |
+| ------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Real (physical)**       | Water physically leaves the pipes before reaching a customer | Bursts, background leakage, service-connection leaks, reservoir leakage/overflow    | Pressure management, active leakage control, speed & quality of repairs, asset renewal |
+| **Apparent (commercial)** | Water is delivered but not billed                            | Meter under-registration, systematic data-handling errors, unauthorised consumption | Meter testing/replacement, billing validation, revenue protection                      |
 
 This distinction is the whole reason Scenario A exists: a `billing_batch` row that pushes metered
 consumption above inflow produces a **negative** apparent loss. It looks like a huge anomaly to a
@@ -40,8 +40,8 @@ Everything downstream is only as good as the flow data. Real deployments need:
 
 - **District metering** — a bulk meter on every DMA inlet/outlet, sized for low-flow accuracy,
   calibrated on a schedule, with 15-minute or hourly logging.
-- **Telemetry contracts** — uptime expectations, gap handling, clock sync (UTC), and *quality
-  codes* carried end-to-end (good / estimated / stale / missing). Our `data_quality_flags`
+- **Telemetry contracts** — uptime expectations, gap handling, clock sync (UTC), and _quality
+  codes_ carried end-to-end (good / estimated / stale / missing). Our `data_quality_flags`
   mirrors that discipline.
 - **Minimum night flow (MNF) analysis** — the standard leakage proxy. Between roughly 02:00 and
   04:00 legitimate demand drops to near zero, so night flow minus estimated legitimate night use
@@ -88,7 +88,7 @@ time and permit constraints.
   billing/CIS system instead of inferring from inflow alone.
 - **Unauthorised consumption** is a real category, but a sensitive one. The problem statement
   forbids automating accusations, and rightly so: proving unauthorised use requires field
-  verification and legal process. Our platform treats it only as a *review category*, never a
+  verification and legal process. Our platform treats it only as a _review category_, never a
   verdict, and the wording guardrails are tested in CI.
 
 ---
@@ -116,14 +116,14 @@ factor (clinics, schools, hospitals) is a first step, not a solution.
 
 ## 5. Systems a real deployment must integrate with
 
-| System | Purpose | Our prototype |
-|---|---|---|
-| SCADA / historian | Bulk flows, pressures, reservoir levels | CSV/JSON replay only |
-| Billing / CIS | Metered consumption, batch artifacts, customer master | `dma_metrics` + artifact classifier |
-| GIS / asset registry | Pipe material, diameter, age, DMA boundaries | Centroids + 2 GeoJSON polygons |
-| Work management | Work orders, crews, SLAs, repair outcomes | In-memory work orders + case audit |
-| Customer channels | Complaints (app, call centre, social, ward booth) | CSV ingest with BN/EN/Banglish NLP |
-| Identity & audit | Who did what, when, on which case | Case audit trail (roles simplified) |
+| System               | Purpose                                               | Our prototype                       |
+| -------------------- | ----------------------------------------------------- | ----------------------------------- |
+| SCADA / historian    | Bulk flows, pressures, reservoir levels               | CSV/JSON replay only                |
+| Billing / CIS        | Metered consumption, batch artifacts, customer master | `dma_metrics` + artifact classifier |
+| GIS / asset registry | Pipe material, diameter, age, DMA boundaries          | Centroids + 2 GeoJSON polygons      |
+| Work management      | Work orders, crews, SLAs, repair outcomes             | In-memory work orders + case audit  |
+| Customer channels    | Complaints (app, call centre, social, ward booth)     | CSV ingest with BN/EN/Banglish NLP  |
+| Identity & audit     | Who did what, when, on which case                     | Case audit trail (roles simplified) |
 
 Production also needs: idempotent ingestion across retries, backfill/replay, schema versioning
 for telemetry, PII handling for customer complaints, role-based access, and retention policies.
@@ -182,15 +182,15 @@ Honesty about limits is part of the deliverable:
 
 ## 9. Roadmap from prototype to pilot
 
-| Step | Change | Why |
-|---|---|---|
-| 1 | Replace CSV replay with a telemetry adapter (SCADA/historian API) + idempotent backfill | Real data is streaming, late and sometimes wrong |
-| 2 | Bill reconciliation job (CIS export vs metered volume per DMA) | Kills the billing-artifact class at the source |
-| 3 | Pressure–leakage sensitivity in R2 (FAVAD-style) | Pressure is the cheapest leakage lever |
-| 4 | Full GIS import + pipe attributes | Impact scoring needs asset value, not only population |
-| 5 | Labelled-incident evaluation (precision/recall per pattern) | Turn "sanity check" into measured accuracy |
-| 6 | Supply-schedule overlay for intermittent networks | Remove the largest complaint confounder |
-| 7 | Role-based access + PII policy + retention | Customer data is real data |
+| Step | Change                                                                                  | Why                                                   |
+| ---- | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 1    | Replace CSV replay with a telemetry adapter (SCADA/historian API) + idempotent backfill | Real data is streaming, late and sometimes wrong      |
+| 2    | Bill reconciliation job (CIS export vs metered volume per DMA)                          | Kills the billing-artifact class at the source        |
+| 3    | Pressure–leakage sensitivity in R2 (FAVAD-style)                                        | Pressure is the cheapest leakage lever                |
+| 4    | Full GIS import + pipe attributes                                                       | Impact scoring needs asset value, not only population |
+| 5    | Labelled-incident evaluation (precision/recall per pattern)                             | Turn "sanity check" into measured accuracy            |
+| 6    | Supply-schedule overlay for intermittent networks                                       | Remove the largest complaint confounder               |
+| 7    | Role-based access + PII policy + retention                                              | Customer data is real data                            |
 
 ---
 

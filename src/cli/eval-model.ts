@@ -161,13 +161,17 @@ function main(): void {
     });
   }
 
-  console.log(`R5 labelled-event evaluation (${cases.length} events, ${scoreRisk({
-    nfUpliftPct: 0,
-    madZ: 0,
-    cusum: 0,
-    lossWideningPct: 0,
-    meteredUpliftPct: 0,
-  }).modelVersion ?? "fallback"})`);
+  console.log(
+    `R5 labelled-event evaluation (${cases.length} events, ${
+      scoreRisk({
+        nfUpliftPct: 0,
+        madZ: 0,
+        cusum: 0,
+        lossWideningPct: 0,
+        meteredUpliftPct: 0,
+      }).modelVersion ?? "fallback"
+    })`,
+  );
   const results = cases.map((c) => evaluateCase(c));
   const passed = results.filter((r) => r.passed).length;
 

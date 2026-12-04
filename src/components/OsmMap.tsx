@@ -62,9 +62,7 @@ export function OsmMap({ dmas, boundaries, criticalSites, queue }: OsmMapProps) 
 
       for (const feature of boundaries) {
         const ring = feature.geometry.coordinates[0] ?? [];
-        const points = ring.map(
-          ([lon, lat]) => [lat ?? 23.75, lon ?? 90.37] as [number, number],
-        );
+        const points = ring.map(([lon, lat]) => [lat ?? 23.75, lon ?? 90.37] as [number, number]);
         if (points.length >= 3) {
           L.polygon(points, {
             color: "#111111",

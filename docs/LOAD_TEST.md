@@ -52,10 +52,10 @@ the production build (`npm run build && next start -p 3101`, live Supabase REST,
 **First run exposed a real tail-latency defect.** When the 3 s cache expired, concurrent requests
 awaited one slow upstream refresh (`p95` 424 ms, max 896 ms), which failed the documented gate:
 
-| Run        | Requests | Throughput     | avg     | p50     | p90      | p95           | max      | Error rate | k6 verdict         |
-| ---------- | -------- | -------------- | ------- | ------- | -------- | ------------- | -------- | ---------- | ------------------ |
-| Before fix | 6,809    | 97.2 req/s     | 34.7 ms | 2.3 ms  | 15.2 ms  | **424.3 ms**  | 896 ms   | 0%         | threshold crossed  |
-| After fix  | 7,765    | 110.7 req/s    | 4.9 ms  | 1.8 ms  | 7.5 ms   | **22.0 ms**   | 113 ms   | 0%         | PASS (exit 0)      |
+| Run        | Requests | Throughput  | avg     | p50    | p90     | p95          | max    | Error rate | k6 verdict        |
+| ---------- | -------- | ----------- | ------- | ------ | ------- | ------------ | ------ | ---------- | ----------------- |
+| Before fix | 6,809    | 97.2 req/s  | 34.7 ms | 2.3 ms | 15.2 ms | **424.3 ms** | 896 ms | 0%         | threshold crossed |
+| After fix  | 7,765    | 110.7 req/s | 4.9 ms  | 1.8 ms | 7.5 ms  | **22.0 ms**  | 113 ms | 0%         | PASS (exit 0)     |
 
 Checks: `100.00% 7765/7765` succeeded (all three endpoints returned 200 throughout).
 

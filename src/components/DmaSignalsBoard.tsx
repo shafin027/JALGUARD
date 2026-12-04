@@ -171,7 +171,9 @@ export function DmaSignalsBoard({
           <div className="pixel-card p-4">
             <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
               <b className="font-pixel text-[13px] uppercase">
-                {mapMode === "topology" ? "Ward Topology (GeoJSON + Centroids)" : "Live Map (OpenStreetMap)"}
+                {mapMode === "topology"
+                  ? "Ward Topology (GeoJSON + Centroids)"
+                  : "Live Map (OpenStreetMap)"}
               </b>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-[#7a7a7a]">2/8 polygons · 5 sites</span>
@@ -200,91 +202,96 @@ export function DmaSignalsBoard({
               </div>
             </div>
             {mapMode === "osm" ? (
-              <OsmMap dmas={dmas} boundaries={boundaries} criticalSites={criticalSites} queue={queue} />
+              <OsmMap
+                dmas={dmas}
+                boundaries={boundaries}
+                criticalSites={criticalSites}
+                queue={queue}
+              />
             ) : (
-            <svg
-              viewBox="0 0 500 320"
-              className="w-full h-[270px] border border-[#111] bg-white"
-              role="img"
-              aria-label="Dhaka synthetic DMA topology map showing 2 polygons, 6 centroids, and critical sites"
-            >
-              <defs>
-                <pattern
-                  id="hatch"
-                  width="6"
-                  height="6"
-                  patternTransform="rotate(45)"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <line x1="0" y1="0" x2="0" y2="6" stroke="#111" strokeWidth="1.5" />
-                </pattern>
-              </defs>
+              <svg
+                viewBox="0 0 500 320"
+                className="w-full h-[270px] border border-[#111] bg-white"
+                role="img"
+                aria-label="Dhaka synthetic DMA topology map showing 2 polygons, 6 centroids, and critical sites"
+              >
+                <defs>
+                  <pattern
+                    id="hatch"
+                    width="6"
+                    height="6"
+                    patternTransform="rotate(45)"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <line x1="0" y1="0" x2="0" y2="6" stroke="#111" strokeWidth="1.5" />
+                  </pattern>
+                </defs>
 
-              {boundaries.map((feature) => {
-                const ring = feature.geometry.coordinates[0] ?? [];
-                const points = ring
-                  .map(([lon, lat]) => projectCoord(lat ?? 23.75, lon ?? 90.37).join(","))
-                  .join(" ");
-                const q = queue.find((item) => item.dmaId === feature.properties.dma_id);
-                const isDegraded = q?.feedStatus === "stale" || q?.feedStatus === "offline";
-                return (
-                  <polygon
-                    key={feature.properties.dma_id}
-                    points={points}
-                    fill={isDegraded ? "url(#hatch)" : "#11111122"}
-                    stroke="#111111"
-                    strokeWidth="2"
-                  />
-                );
-              })}
-
-              {dmas.map((dma) => {
-                const [cx, cy] = projectCoord(dma.centroidLat, dma.centroidLon);
-                const q = queue.find((item) => item.dmaId === dma.dmaId);
-                const isSuspected = q?.patterns.includes("physical_loss_uplift");
-                return (
-                  <g key={dma.dmaId}>
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={isSuspected ? 8 : 5}
-                      fill={isSuspected ? "#111" : "#fff"}
-                      stroke="#111"
+                {boundaries.map((feature) => {
+                  const ring = feature.geometry.coordinates[0] ?? [];
+                  const points = ring
+                    .map(([lon, lat]) => projectCoord(lat ?? 23.75, lon ?? 90.37).join(","))
+                    .join(" ");
+                  const q = queue.find((item) => item.dmaId === feature.properties.dma_id);
+                  const isDegraded = q?.feedStatus === "stale" || q?.feedStatus === "offline";
+                  return (
+                    <polygon
+                      key={feature.properties.dma_id}
+                      points={points}
+                      fill={isDegraded ? "url(#hatch)" : "#11111122"}
+                      stroke="#111111"
                       strokeWidth="2"
                     />
-                    <text x={cx + 10} y={cy + 4} fontSize="10" fontFamily="monospace" fill="#111">
-                      {dma.dmaId.replace("DMA-", "")}
-                    </text>
-                  </g>
-                );
-              })}
+                  );
+                })}
 
-              {criticalSites.map((site) => {
-                const [sx, sy] = projectCoord(site.lat, site.lon);
-                return (
-                  <g key={site.siteId}>
-                    <rect
-                      x={sx - 3}
-                      y={sy - 3}
-                      width="6"
-                      height="6"
-                      fill="#111"
-                      stroke="#fff"
-                      strokeWidth="1"
-                    />
-                    <title>
-                      {site.siteId}: {site.name} ({site.siteType})
-                    </title>
-                  </g>
-                );
-              })}
-            </svg>
+                {dmas.map((dma) => {
+                  const [cx, cy] = projectCoord(dma.centroidLat, dma.centroidLon);
+                  const q = queue.find((item) => item.dmaId === dma.dmaId);
+                  const isSuspected = q?.patterns.includes("physical_loss_uplift");
+                  return (
+                    <g key={dma.dmaId}>
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={isSuspected ? 8 : 5}
+                        fill={isSuspected ? "#111" : "#fff"}
+                        stroke="#111"
+                        strokeWidth="2"
+                      />
+                      <text x={cx + 10} y={cy + 4} fontSize="10" fontFamily="monospace" fill="#111">
+                        {dma.dmaId.replace("DMA-", "")}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {criticalSites.map((site) => {
+                  const [sx, sy] = projectCoord(site.lat, site.lon);
+                  return (
+                    <g key={site.siteId}>
+                      <rect
+                        x={sx - 3}
+                        y={sy - 3}
+                        width="6"
+                        height="6"
+                        fill="#111"
+                        stroke="#fff"
+                        strokeWidth="1"
+                      />
+                      <title>
+                        {site.siteId}: {site.name} ({site.siteType})
+                      </title>
+                    </g>
+                  );
+                })}
+              </svg>
             )}
             <div className="text-[11.5px] text-[#7a7a7a] mt-2">
               {mapMode === "topology" ? (
                 <>
-                  ■ Black squares: Clinics / Schools / Hospitals (SITE-001..005). Hatched/shaded boxes:
-                  GeoJSON polygons (`GUL-014`, `MDP-007`).
+                  ■ Black squares: Clinics / Schools / Hospitals (SITE-001..005). Hatched/shaded
+                  boxes: GeoJSON polygons (`GUL-014`, `MDP-007`).
                 </>
               ) : (
                 <>
@@ -305,7 +312,8 @@ export function DmaSignalsBoard({
                   {selectedDmaDetail.dma.dmaId} — Telemetry &amp; Provenance (obs_ts vs applied_ts)
                 </b>
                 <div className="text-[12px] text-[#7a7a7a]">
-                  Last 10 records · ground_truth_tag strictly stripped from API/inference
+                  Last {Math.min(14, selectedDmaDetail.recentMetrics.length)} records ·
+                  ground_truth_tag strictly stripped from API/inference
                 </div>
               </div>
               <button
@@ -316,6 +324,86 @@ export function DmaSignalsBoard({
                 Close
               </button>
             </div>
+
+            {selectedDmaDetail.recentMetrics.length >= 2 && (
+              <div className="border border-[#111] bg-[#f7f7f7] p-3 mb-3">
+                {(() => {
+                  const series = selectedDmaDetail.recentMetrics.slice(-14);
+                  const nfVals = series.map((m) => m.nightFlowKlH);
+                  const sortedNf = [...nfVals].sort((a, b) => a - b);
+                  const baselineNf = sortedNf[Math.floor(sortedNf.length / 2)] ?? 0;
+                  const maxNf = Math.max(...nfVals, baselineNf, 1);
+                  const minNf = Math.min(...nfVals, baselineNf);
+                  const span = Math.max(1, maxNf - minNf);
+                  const w = 560;
+                  const h = 92;
+                  const padX = 16;
+                  const padY = 12;
+                  const points = series
+                    .map((m, i) => {
+                      const x = padX + (i / Math.max(1, series.length - 1)) * (w - padX * 2);
+                      const y = h - padY - ((m.nightFlowKlH - minNf) / span) * (h - padY * 2);
+                      return `${x.toFixed(1)},${y.toFixed(1)}`;
+                    })
+                    .join(" ");
+                  const baseY = h - padY - ((baselineNf - minNf) / span) * (h - padY * 2);
+                  const latest = series[series.length - 1]!;
+                  return (
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-[11.5px] mb-1.5 flex-wrap">
+                        <span>
+                          <b>Night Flow Trend (kL/h):</b> latest{" "}
+                          <b>{latest.nightFlowKlH.toFixed(1)}</b> vs median{" "}
+                          <b>{baselineNf.toFixed(1)}</b>
+                        </span>
+                        <span className="text-[#7a7a7a]">
+                          Latest Metered: {latest.meteredConsumptionKl} kL · Inflow:{" "}
+                          {latest.inflowKl ?? "null"} kL
+                        </span>
+                      </div>
+                      <svg
+                        viewBox={`0 0 ${w} ${h}`}
+                        className="w-full h-[88px] bg-white border border-[#c9c9c9]"
+                        role="img"
+                        aria-label={`Night flow trend for ${selectedDmaDetail.dma.dmaId}`}
+                      >
+                        <line
+                          x1={padX}
+                          y1={baseY}
+                          x2={w - padX}
+                          y2={baseY}
+                          stroke="#7a7a7a"
+                          strokeWidth="1"
+                          strokeDasharray="4 3"
+                        />
+                        <polyline fill="none" stroke="#111111" strokeWidth="2.2" points={points} />
+                        {series.map((m, i) => {
+                          const x = padX + (i / Math.max(1, series.length - 1)) * (w - padX * 2);
+                          const y = h - padY - ((m.nightFlowKlH - minNf) / span) * (h - padY * 2);
+                          return (
+                            <circle
+                              key={`${m.ts}-${i}`}
+                              cx={x}
+                              cy={y}
+                              r={i === series.length - 1 ? 4 : 2.5}
+                              fill={i === series.length - 1 ? "#111" : "#fff"}
+                              stroke="#111"
+                              strokeWidth="1.5"
+                            >
+                              <title>
+                                {formatUtcShort(m.obsTs)}: NF {m.nightFlowKlH} kL/h | Metered{" "}
+                                {m.meteredConsumptionKl} | Inflow {m.inflowKl ?? "null"}
+                              </title>
+                            </circle>
+                          );
+                        })}
+                      </svg>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
             <div className="overflow-x-auto">
               <table className="w-full border-collapse border border-[#111] bg-white text-[12px]">
                 <thead>
