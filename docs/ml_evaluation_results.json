@@ -1,0 +1,207 @@
+{
+  "generatedAt": "2026-12-04T10:39:07.450Z",
+  "dataset": {
+    "seed": 20261204,
+    "days": 409,
+    "samples": 524,
+    "positives": 118,
+    "negatives": 406,
+    "positiveRate": 0.225,
+    "note": "Synthetic Data_Pack + seeded onset augmentation; labels never enter inference."
+  },
+  "crossValidation": {
+    "folds": 5,
+    "metrics": {
+      "accuracy": {
+        "mean": 0.9924,
+        "std": 0.0071
+      },
+      "precision": {
+        "mean": 0.9923,
+        "std": 0.0154
+      },
+      "recall": {
+        "mean": 0.9721,
+        "std": 0.0359
+      },
+      "f1": {
+        "mean": 0.9816,
+        "std": 0.0172
+      },
+      "auc": {
+        "mean": 0.9997,
+        "std": 0.0006
+      },
+      "brier": {
+        "mean": 0.0043,
+        "std": 0.0032
+      }
+    }
+  },
+  "overUnderFitting": {
+    "overfitting": "no evidence (gap ≤ 0.10)",
+    "underfitting": "no evidence (training accuracy ≥ 0.85)",
+    "trainTestGap": 0.0038,
+    "trainAccuracy": {
+      "mean": 0.9962,
+      "std": 0.0012
+    }
+  },
+  "leaveOneDmaOut": {
+    "accuracy": {
+      "mean": 0.9927,
+      "std": 0.0145
+    },
+    "perDma": [
+      {
+        "dmaId": "DMA-BRD-005",
+        "n": 60,
+        "accuracy": 1,
+        "recall": 1,
+        "precision": 1
+      },
+      {
+        "dmaId": "DMA-DHN-003",
+        "n": 71,
+        "accuracy": 1,
+        "recall": 1,
+        "precision": 1
+      },
+      {
+        "dmaId": "DMA-GUL-014",
+        "n": 68,
+        "accuracy": 0.9853,
+        "recall": 1,
+        "precision": 0.9412
+      },
+      {
+        "dmaId": "DMA-JTR-002",
+        "n": 63,
+        "accuracy": 1,
+        "recall": 1,
+        "precision": 1
+      },
+      {
+        "dmaId": "DMA-MDP-007",
+        "n": 67,
+        "accuracy": 1,
+        "recall": 1,
+        "precision": 1
+      },
+      {
+        "dmaId": "DMA-MDP-019",
+        "n": 64,
+        "accuracy": 1,
+        "recall": 1,
+        "precision": 1
+      },
+      {
+        "dmaId": "DMA-MOT-012",
+        "n": 69,
+        "accuracy": 0.9565,
+        "recall": 0.8421,
+        "precision": 1
+      },
+      {
+        "dmaId": "DMA-UTT-011",
+        "n": 62,
+        "accuracy": 1,
+        "recall": 1,
+        "precision": 1
+      }
+    ]
+  },
+  "learningCurve": [
+    {
+      "fraction": 0.25,
+      "trainN": 104,
+      "trainAccuracy": 1,
+      "testAccuracy": 0.9905
+    },
+    {
+      "fraction": 0.5,
+      "trainN": 209,
+      "trainAccuracy": 0.9952,
+      "testAccuracy": 0.9905
+    },
+    {
+      "fraction": 0.75,
+      "trainN": 314,
+      "trainAccuracy": 0.9968,
+      "testAccuracy": 0.9905
+    },
+    {
+      "fraction": 1,
+      "trainN": 419,
+      "trainAccuracy": 0.9976,
+      "testAccuracy": 0.9905
+    }
+  ],
+  "calibration": [
+    {
+      "range": "0.00–0.20",
+      "count": 405,
+      "meanPredicted": 0.009,
+      "observedPositiveRate": 0
+    },
+    {
+      "range": "0.20–0.40",
+      "count": 0,
+      "meanPredicted": 0,
+      "observedPositiveRate": 0
+    },
+    {
+      "range": "0.40–0.60",
+      "count": 3,
+      "meanPredicted": 0.466,
+      "observedPositiveRate": 1
+    },
+    {
+      "range": "0.60–0.80",
+      "count": 3,
+      "meanPredicted": 0.724,
+      "observedPositiveRate": 1
+    },
+    {
+      "range": "0.80–1.00",
+      "count": 113,
+      "meanPredicted": 0.989,
+      "observedPositiveRate": 0.991
+    }
+  ],
+  "baselineComparison": {
+    "rule": "madZ >= 4 OR nfUpliftPct >= 12",
+    "ruleMetrics": {
+      "accuracy": {
+        "mean": 0.9637,
+        "std": 0.0141
+      },
+      "precision": {
+        "mean": 0.9909,
+        "std": 0.0182
+      },
+      "recall": {
+        "mean": 0.8519,
+        "std": 0.0503
+      },
+      "f1": {
+        "mean": 0.9154,
+        "std": 0.0304
+      },
+      "auc": {
+        "mean": 0.9247,
+        "std": 0.0256
+      },
+      "brier": {
+        "mean": 0.0364,
+        "std": 0.0126
+      }
+    },
+    "modelMetrics": {
+      "mean": 0.9924,
+      "std": 0.0071
+    },
+    "alwaysNegativeAccuracy": 0.7748
+  },
+  "caveat": "Metrics are synthetic and separable by construction; they audit the pipeline (over/underfitting, calibration behaviour), not field accuracy. See docs/REAL_WORLD.md §8."
+}

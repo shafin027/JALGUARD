@@ -30,6 +30,10 @@ Point at the header: `INGEST LIVE · 8 DMAs · SUPABASE REST` and nav: Queue · 
 
 Click **Replay B** (Queue section) or `npm run replay B`.
 
+> **Timing note:** in Supabase mode a replay rewrites the demo snapshot and takes **≈5 s**; the
+> scenario buttons disable while it works. Wait for the badge to appear — do not double-click.
+> In local degraded-memory mode (`npm start` without env), replays are instant.
+
 Expected:
 - `DMA-DHN-003` jumps up the queue as **Report flood — verification-first**.
 - Badge `review_required`, confidence **0.41**.
@@ -84,7 +88,10 @@ tells the operator. It never keeps pretending."
 ## 8. Map + observability (30 s)
 
 Signals section: Ward topology — 2 GeoJSON polygons (GUL-014, MDP-007), 6 centroids, 5 critical
-sites. Runbook section: `/api/health`, `/api/metrics`, load-test results (p95 22 ms, 0% errors).
+sites. Toggle **LIVE OSM** for real OpenStreetMap tiles in Dhaka (markers reuse the grayscale
+status encoding; click a marker for pattern + confidence). Toggle back to TOPOLOGY if the venue
+network blocks tile servers — the offline view is the fallback. Runbook section: `/api/health`,
+`/api/metrics`, load-test results (p95 22 ms, 0% errors).
 
 ## 9. Closing (20 s)
 

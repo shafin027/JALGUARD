@@ -61,6 +61,23 @@ so a perfect score measures **pipeline correctness and separability**, not field
 
 **7/7.** n is tiny (one Data_Pack) — this is correctness evidence, not an accuracy estimate.
 
+## 3b. Cross-validated evaluation (`npm run eval:ml`)
+
+| Check | Result |
+|---|---|
+| 5-fold CV accuracy | **0.9924 ± 0.0071** |
+| Precision / Recall | 0.9923 / 0.9721 |
+| AUC / Brier | 0.9997 / 0.0043 |
+| Train accuracy | 0.9962 → gap 0.0038 → **no overfitting evidence** |
+| Underfitting | none (train accuracy ≥ 0.85) |
+| Leave-one-DMA-out | **0.9927 ± 0.0145** (generalises to unseen districts) |
+| Rule baseline (`madZ ≥ 4` or NF uplift ≥ 12%) | 0.9637 |
+| Always-negative base rate | 0.7748 |
+
+Full report: `docs/ML_EVALUATION.md` + `docs/ml_evaluation_results.json` (learning curve,
+calibration bins, per-DMA results). This audit answers the over/underfitting question with
+cross-validation rather than a single split.
+
 ## 4. Deliberate limits
 
 1. **Calibration.** Probabilities saturate near 0/1 on separable synthetic data. They are treated

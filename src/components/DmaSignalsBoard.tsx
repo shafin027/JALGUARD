@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import "leaflet/dist/leaflet.css";
 import { formatUtcShort } from "@/lib/time";
+import { OsmMap } from "./OsmMap";
 import type {
   CitizenReport,
   CriticalSite,
@@ -68,6 +70,7 @@ export function DmaSignalsBoard({
   const [runningHoldout, setRunningHoldout] = useState(false);
   const [selectedDmaDetail, setSelectedDmaDetail] = useState<DmaDetailResponse | null>(null);
   const [loadingDma, setLoadingDma] = useState<string | null>(null);
+  const [mapMode, setMapMode] = useState<"topology" | "osm">("topology");
 
   const inspectDma = async (dmaId: string) => {
     if (selectedDmaDetail?.dma.dmaId === dmaId) {
@@ -166,12 +169,39 @@ export function DmaSignalsBoard({
           </div>
 
           <div className="pixel-card p-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
               <b className="font-pixel text-[13px] uppercase">
-                Ward Topology (GeoJSON + Centroids)
+                {mapMode === "topology" ? "Ward Topology (GeoJSON + Centroids)" : "Live Map (OpenStreetMap)"}
               </b>
-              <span className="text-[11px] text-[#7a7a7a]">2/8 polygons · 5 sites</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-[#7a7a7a]">2/8 polygons · 5 sites</span>
+                <div className="inline-flex border border-[#111] text-[10.5px] font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setMapMode("topology")}
+                    aria-pressed={mapMode === "topology"}
+                    className={`px-2 py-1 cursor-pointer border-r border-[#111] ${
+                      mapMode === "topology" ? "bg-[#111] text-white" : "bg-transparent"
+                    }`}
+                  >
+                    TOPOLOGY
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapMode("osm")}
+                    aria-pressed={mapMode === "osm"}
+                    className={`px-2 py-1 cursor-pointer ${
+                      mapMode === "osm" ? "bg-[#111] text-white" : "bg-transparent"
+                    }`}
+                  >
+                    LIVE OSM
+                  </button>
+                </div>
+              </div>
             </div>
+            {mapMode === "osm" ? (
+              <OsmMap dmas={dmas} boundaries={boundaries} criticalSites={criticalSites} queue={queue} />
+            ) : (
             <svg
               viewBox="0 0 500 320"
               className="w-full h-[270px] border border-[#111] bg-white"
@@ -249,9 +279,20 @@ export function DmaSignalsBoard({
                 );
               })}
             </svg>
+            )}
             <div className="text-[11.5px] text-[#7a7a7a] mt-2">
-              ■ Black squares: Clinics / Schools / Hospitals (SITE-001..005). Hatched/shaded boxes:
-              GeoJSON polygons (`GUL-014`, `MDP-007`).
+              {mapMode === "topology" ? (
+                <>
+                  ■ Black squares: Clinics / Schools / Hospitals (SITE-001..005). Hatched/shaded boxes:
+                  GeoJSON polygons (`GUL-014`, `MDP-007`).
+                </>
+              ) : (
+                <>
+                  Live tiles © OpenStreetMap contributors. Markers reuse the queue&rsquo;s grayscale
+                  encoding: solid = suspected loss, dashed ring = degraded feed; click a marker for
+                  pattern + confidence.
+                </>
+              )}
             </div>
           </div>
         </div>

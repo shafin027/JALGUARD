@@ -1157,10 +1157,13 @@ export async function replayScenarioInStore(scenario: ScenarioId | "reset"): Pro
 }> {
   const start = Date.now();
   const mem = getMemoryBundle();
-  const targetScenario: ScenarioId = scenario === "reset" ? "base" : scenario;
+  const isReset = scenario === "reset";
+  const targetScenario: ScenarioId = isReset ? "base" : scenario;
+  // A demo reset must give the next operator a clean slate: it restores the
+  // baseline scenario AND clears resilience switches (kill switch / DB outage).
   const nextBundle = applyScenarioToBundle(targetScenario, {
-    modelDisabled: mem.systemState.modelDisabled,
-    simulateDbOutage: mem.systemState.simulateDbOutage,
+    modelDisabled: isReset ? false : mem.systemState.modelDisabled,
+    simulateDbOutage: isReset ? false : mem.systemState.simulateDbOutage,
   });
 
   globalStore.__jalguardMemoryBundle = nextBundle;

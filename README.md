@@ -20,6 +20,11 @@ JalGuard is an advisory decision-support command platform for municipal water ut
   - Rejects and logs all `6/6` corrupted rows in `Data_Pack/samples/invalid_ingest.csv`.
   - Extends baseline history by 56 deterministic days (`generated = true`) per DMA while leaving original rows untouched.
   - Strictly excludes `ground_truth_tag` from all inference/ranking types (`Omit<DmaMetricRecord, "groundTruthTag">`).
+- **Maps (`src/components/DmaSignalsBoard.tsx`, `src/components/OsmMap.tsx`)**:
+  - Offline SVG topology: 2 GeoJSON polygons + 6 centroids + 5 critical sites (Data_Pack limitation).
+  - **LIVE OSM** toggle: Leaflet over OpenStreetMap tiles showing the same DMAs in real Dhaka
+    geography, with markers inheriting the queue's grayscale status (solid = suspected loss,
+    dashed ring = degraded feed). Topology remains the offline fallback.
 - **Supabase Backend & Vercel Ready (`src/db/`, `supabase/migrations/`, `src/server/store/`)**:
   - Supports **Supabase PostgreSQL (Drizzle ORM)**, **Supabase HTTPS REST (`@supabase/supabase-js`)**, and **resilient degraded-memory fallback** if DB connectivity fails.
 
