@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-12-04T09:49:57.378Z",
+  "modelVersion": "r5-logreg-v1",
+  "evaluation": "organizer-labelled events through the deployed inference path",
+  "caveat": "Tiny labelled set from one synthetic Data_Pack — correctness evidence, not a field accuracy estimate.",
+  "total": 7,
+  "passed": 7,
+  "results": [
+    {
+      "id": "GUL-014 12-01 leak onset",
+      "expected": "leak",
+      "probability": 1,
+      "passed": true,
+      "note": "tag physical_leak_onset"
+    },
+    {
+      "id": "MDP-007 11-30 leak onset",
+      "expected": "leak",
+      "probability": 1,
+      "passed": true,
+      "note": "tag physical_leak_onset"
+    },
+    {
+      "id": "MDP-007 11-29 heat surge",
+      "expected": "no_leak",
+      "probability": 0.005,
+      "passed": true,
+      "note": "tag heat_demand_surge — hard negative"
+    },
+    {
+      "id": "DHN-003 11-30 billing batch",
+      "expected": "no_leak",
+      "probability": 0,
+      "passed": true,
+      "note": "tag billing_batch_artifact — hard negative"
+    },
+    {
+      "id": "JTR-002 scenario-A spike",
+      "expected": "no_leak",
+      "probability": 0.007,
+      "passed": true,
+      "note": "billing_batch overlay — hard negative"
+    },
+    {
+      "id": "DMA-BRD-005 holdout",
+      "expected": "leak",
+      "probability": 1,
+      "passed": true,
+      "note": "holdout +67% positive control"
+    },
+    {
+      "id": "DMA-UTT-011 holdout",
+      "expected": "no_leak",
+      "probability": 0.004,
+      "passed": true,
+      "note": "holdout negative control"
+    }
+  ]
+}

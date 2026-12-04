@@ -17,6 +17,8 @@ import { extractRiskFeatures } from "../server/intel/r5-features";
 import { featuresFromTemporal, scoreRisk } from "../server/intel/r5-ml";
 import { assessTemporalRole } from "../server/intel/r1-temporal";
 import type { DmaMetricRecord, InferenceMetricInput } from "../lib/types";
+import fs from "node:fs";
+import path from "node:path";
 
 interface EvalCase {
   id: string;
@@ -36,7 +38,13 @@ function findIndex(series: InferenceMetricInput[], ts: string): number {
   return series.findIndex((m) => m.ts === ts);
 }
 
-function evaluateCase(c: EvalCase): void {
+function evaluateCase(c: EvalCase): {
+  id: string;
+  expected: string;
+  probability: number;
+  passed: boolean;
+  note: string;
+} {
   // Two paths must agree: the direct feature extractor and the R1 mapping.
   const direct = extractRiskFeatures(c.series, c.index);
   const temporal = assessTemporalRole(c.series[0]?.dmaId ?? "", c.series);
@@ -49,6 +57,13 @@ function evaluateCase(c: EvalCase): void {
   console.log(
     `${ok ? "PASS" : "MISS"}  ${c.id.padEnd(34)} p=${used.toFixed(3)}  expect=${c.expectLeak ? "leak" : "no-leak"}  ${c.note}`,
   );
+  return {
+    id: c.id,
+    expected: c.expectLeak ? "leak" : "no_leak",
+    probability: Number(used.toFixed(3)),
+    passed: ok,
+    note: c.note,
+  };
 }
 
 function main(): void {
@@ -153,7 +168,22 @@ function main(): void {
     lossWideningPct: 0,
     meteredUpliftPct: 0,
   }).modelVersion ?? "fallback"})`);
-  for (const c of cases) evaluateCase(c);
+  const results = cases.map((c) => evaluateCase(c));
+  const passed = results.filter((r) => r.passed).length;
+
+  const artifact = {
+    generatedAt: new Date().toISOString(),
+    modelVersion: "r5-logreg-v1",
+    evaluation: "organizer-labelled events through the deployed inference path",
+    caveat:
+      "Tiny labelled set from one synthetic Data_Pack — correctness evidence, not a field accuracy estimate.",
+    total: results.length,
+    passed,
+    results,
+  };
+  const out = path.resolve(process.cwd(), "docs/offline_validation_results.json");
+  fs.writeFileSync(out, `${JSON.stringify(artifact, null, 2)}\n`, "utf8");
+  console.log(`\n${passed}/${results.length} labelled events scored correctly — wrote ${out}`);
 }
 
 main();
