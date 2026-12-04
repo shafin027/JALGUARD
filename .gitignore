@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+.AppleDouble
+
+# Dependencies & build output
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+
+# Environment & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+
+# Logs & coverage
+*.log
+npm-debug.log*
+coverage/
+
+# Local-only reference material
+#  - _reference/: third-party repos kept for reading, not part of the project
+#  - Data_Pack.zip: redundant, the extracted Data_Pack/ is committed
+_reference/
+Data_Pack.zip
