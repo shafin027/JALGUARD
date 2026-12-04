@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-label="JalGuard End-to-End Architecture Diagram">
+  <defs>
+    <style>
+      .bg { fill: #f4f4f2; }
+      .panel { fill: #ffffff; stroke: #111111; stroke-width: 2.2; }
+      .dark { fill: #111111; stroke: #111111; stroke-width: 2.2; }
+      .accent { fill: #efefef; stroke: #111111; stroke-width: 2; stroke-dasharray: 6 4; }
+      .title { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 20px; font-weight: 700; fill: #111111; }
+      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; fill: #555555; }
+      .h { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; fill: #111111; }
+      .hw { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .b { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; fill: #333333; }
+      .bw { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; fill: #e2e2e2; }
+      .arrow { stroke: #111111; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrowDash { stroke: #111111; stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#111111" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="760" />
+
+  <!-- Header -->
+  <text class="title" x="36" y="42">JALGUARD — END-TO-END ARCHITECTURE (VERCEL · SUPABASE · 5-ROLE INTELLIGENCE · OBSERVABILITY)</text>
+  <text class="sub" x="36" y="64">NeuraHack 2026 Final · Team NSUCEC · Advisory-only human-in-the-loop workflow (ground_truth_tag strictly isolated from inference)</text>
+
+  <!-- Column 1: Data Sources & Ingest -->
+  <rect class="panel" x="36" y="96" width="230" height="190" />
+  <rect x="40" y="100" width="222" height="28" fill="#111111" />
+  <text class="hw" x="50" y="119">1. DATA_PACK &amp; INGEST</text>
+  <text class="b" x="50" y="148">• DMA Metrics CSV + Scenarios A-E</text>
+  <text class="b" x="50" y="166">• Citizen Reports (BN / EN / Banglish)</text>
+  <text class="b" x="50" y="184">• Pressure Events + Work Orders</text>
+  <text class="b" x="50" y="202">• Crews, Critical Sites, Gazetteer</text>
+  <text class="b" x="50" y="224">• Zod + Quirk Normalizer:</text>
+  <text class="b" x="50" y="242">  pipe flags · "null"→NULL · obs_ts</text>
+  <text class="b" x="50" y="260">• 56d PRNG History (448 rows, gen=true)</text>
+
+  <rect class="accent" x="36" y="314" width="230" height="90" />
+  <text class="h" x="50" y="338">INGEST QUARANTINE</text>
+  <text class="b" x="50" y="358">invalid_ingest.csv → 6/6 rejected</text>
+  <text class="b" x="50" y="376">Logged to ingest_rejects table</text>
+  <text class="b" x="50" y="394">(zero silent drops)</text>
+
+  <!-- Column 2: 3-Tier Persistence -->
+  <rect class="panel" x="36" y="440" width="230" height="210" />
+  <rect x="40" y="444" width="222" height="28" fill="#111111" />
+  <text class="hw" x="50" y="463">2. 3-TIER PERSISTENCE</text>
+  <text class="b" x="50" y="492">1) Supabase Postgres Pooler</text>
+  <text class="b" x="50" y="510">   Drizzle ORM + SELECT FOR UPDATE</text>
+  <text class="b" x="50" y="534">2) Supabase HTTPS REST (IPv4)</text>
+  <text class="b" x="50" y="552">   @supabase/supabase-js fallback</text>
+  <text class="b" x="50" y="576">3) Degraded In-Memory Snapshot</text>
+  <text class="b" x="50" y="594">   Outage toggle / zero-config run</text>
+  <text class="b" x="50" y="622">Single-flight 3s cache (write-invalidated)</text>
+
+  <!-- Arrows Col 1 -->
+  <path class="arrow" d="M 151 286 L 151 314" />
+  <path class="arrow" d="M 266 205 L 320 205" />
+  <path class="arrow" d="M 266 540 L 320 540" />
+
+  <!-- Column 3: 5 Intelligence Roles -->
+  <rect class="panel" x="320" y="96" width="320" height="390" />
+  <rect x="324" y="100" width="312" height="28" fill="#111111" />
+  <text class="hw" x="334" y="119">3. FIVE INTELLIGENCE ROLES (R1–R5)</text>
+
+  <rect class="panel" x="334" y="140" width="292" height="58" />
+  <text class="h" x="344" y="158">R1 · Temporal / NRW Sentinel (0.35)</text>
+  <text class="b" x="344" y="176">Median + MAD z-score + 7d CUSUM · billing vs leak</text>
+
+  <rect class="panel" x="334" y="208" width="292" height="58" />
+  <text class="h" x="344" y="226">R2 · Hydraulic / Stress Analyst (0.25)</text>
+  <text class="b" x="344" y="244">Pressure drops · stale/offline feed · WO SLA</text>
+
+  <rect class="panel" x="334" y="276" width="292" height="58" />
+  <text class="h" x="344" y="294">R3 · Citizen Signal NLP (0.15)</text>
+  <text class="b" x="344" y="312">BN/EN/Banglish detect · bilingual dedup · gazetteer</text>
+
+  <rect class="panel" x="334" y="344" width="292" height="58" />
+  <text class="h" x="344" y="362">R4 · Impact &amp; Constraint Ranker (0.25)</text>
+  <text class="b" x="344" y="380">EV/IM/SLA/CR · Haversine sites · CREW-N1 cap (2/2)</text>
+
+  <rect class="panel" x="334" y="412" width="292" height="58" />
+  <text class="h" x="344" y="430">R5 · Supervised ML Scorer (r5-logreg-v1)</text>
+  <text class="b" x="344" y="448">L2 Logistic Regression (±0.08 conf) · zero ground-truth leak</text>
+
+  <!-- Fallback box -->
+  <rect class="accent" x="320" y="510" width="320" height="140" />
+  <text class="h" x="334" y="534">KILL-SWITCH &amp; FALLBACK RANKER</text>
+  <text class="b" x="334" y="556">• When modelDisabled=true or artifact missing:</text>
+  <text class="b" x="334" y="574">  engages deterministic SLA + Critical Site + Crew ranker</text>
+  <text class="b" x="334" y="594">• Sets confidence = 0.30, fallbackMode = true</text>
+  <text class="b" x="334" y="614">• Enforces reviewRequired = true (no auto-dispatch)</text>
+  <text class="b" x="334" y="634">• Guardrail suite checks zero accusation words</text>
+
+  <!-- Arrows to Fusion -->
+  <path class="arrow" d="M 640 290 L 690 290" />
+  <path class="arrowDash" d="M 640 570 L 765 570 L 765 375" />
+
+  <!-- Column 4: Fusion & API Layer -->
+  <rect class="dark" x="690" y="130" width="250" height="245" />
+  <text class="hw" x="706" y="160">4. FUSION POLICY ENGINE</text>
+  <text class="bw" x="706" y="188">• Agreement boosts confidence (0.78)</text>
+  <text class="bw" x="706" y="208">• Conflict (Scenario B) caps conf ≤ 0.45</text>
+  <text class="bw" x="706" y="228">  + emits review_required = true</text>
+  <text class="bw" x="706" y="248">• Stale feed freezes rank at obs_ts</text>
+  <text class="bw" x="706" y="268">• Offline sensor surfaces ROLE_GAP</text>
+  <text class="bw" x="706" y="288">• Any conf &lt; 0.55 → review_required</text>
+  <text class="bw" x="706" y="314">Writes: queue_snapshot + fusion_log</text>
+  <text class="bw" x="706" y="334">All claims advisory-only</text>
+
+  <rect class="panel" x="690" y="405" width="250" height="245" />
+  <rect x="694" y="409" width="242" height="28" fill="#111111" />
+  <text class="hw" x="704" y="428">5. NEXT.JS 15 API LAYER</text>
+  <text class="b" x="704" y="456">11 serverless routes (replaces FastAPI):</text>
+  <text class="b" x="704" y="476">• GET  /api/queue · /api/dmas/[id]</text>
+  <text class="b" x="704" y="494">• GET  /api/health · /api/metrics</text>
+  <text class="b" x="704" y="512">• GET  /api/model · /api/holdout</text>
+  <text class="b" x="704" y="530">• POST /api/cases/[id]/transition (409)</text>
+  <text class="b" x="704" y="548">• POST /api/replay · /api/resilience</text>
+  <text class="b" x="704" y="566">• POST /api/ingest</text>
+  <text class="b" x="704" y="592">X-Policy-Version · Cache-Control: no-store</text>
+  <text class="b" x="704" y="610">Zod validation · p95 = 22.02 ms @ 50 VUs</text>
+  <text class="b" x="704" y="628">pino structured JSON logs</text>
+
+  <path class="arrow" d="M 815 375 L 815 405" />
+  <path class="arrow" d="M 940 520 L 986 520" />
+  <path class="arrow" d="M 940 240 L 986 240" />
+
+  <!-- Column 5: Operator Console & Observability -->
+  <rect class="panel" x="986" y="96" width="258" height="310" />
+  <rect x="990" y="100" width="250" height="28" fill="#111111" />
+  <text class="hw" x="1000" y="119">6. OPERATOR CONSOLE (/)</text>
+  <text class="b" x="1000" y="148">• Ranked Queue + EV/IM/SLA/CR cells</text>
+  <text class="b" x="1000" y="168">• Dual Map: SVG Topology + Live OSM</text>
+  <text class="b" x="1000" y="188">• DMA Click → Night-Flow Trend SVG</text>
+  <text class="b" x="1000" y="208">  + obs_ts vs applied_ts audit</text>
+  <text class="b" x="1000" y="228">• Citizen Bangla/Banglish NLP Audit</text>
+  <text class="b" x="1000" y="248">• Human Case Lifecycle + Audit Log</text>
+  <text class="b" x="1000" y="268">• Accuracy Panel: 24-check Matrix,</text>
+  <text class="b" x="1000" y="286">  Holdout Self-Test &amp; r5 Model Card</text>
+  <text class="b" x="1000" y="308">• Resilience Toggles: Model Kill-Switch</text>
+  <text class="b" x="1000" y="326">  &amp; Simulated DB Outage</text>
+  <text class="b" x="1000" y="352">Role Switcher:</text>
+  <text class="b" x="1000" y="370">Coordinator / Crew Lead / NRW Analyst</text>
+
+  <rect class="panel" x="986" y="430" width="258" height="220" />
+  <rect x="990" y="434" width="250" height="28" fill="#111111" />
+  <text class="hw" x="1000" y="453">7. MONITORING &amp; GRAFANA</text>
+  <text class="b" x="1000" y="482">In-App Live Scrape Board (5s):</text>
+  <text class="b" x="1000" y="500">• Rolling API Latency Timeseries SVG</text>
+  <text class="b" x="1000" y="518">• Per-Route Request Rate Bars</text>
+  <text class="b" x="1000" y="536">• Prometheus Stat Cards</text>
+  <text class="b" x="1000" y="562">Docker Profile (--profile observability):</text>
+  <text class="b" x="1000" y="580">• Prometheus (:9090) scrapes /api/metrics</text>
+  <text class="b" x="1000" y="598">• Grafana (:3001) jalguard-overview.json</text>
+  <text class="b" x="1000" y="622">Vercel Serverless Ready (vercel.json)</text>
+
+  <!-- Footer -->
+  <text class="sub" x="36" y="715">Source: https://github.com/shafin027/JALGUARD · Zero Data Leakage · Advisory Decision-Support Platform</text>
+</svg>
